@@ -1,126 +1,28 @@
-import { StrKey } from "@stellar/stellar-sdk";
-import { type FormEvent, useMemo, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
+import { AddressForm } from "../components/AddressForm.tsx";
+import { Nav } from "../components/Nav.tsx";
 import { GridLegend, ReserveGrid } from "../components/ReserveGrid.tsx";
 import { Dock } from "../components/Dock.tsx";
 import { Receipt } from "../components/Receipt.tsx";
 import { Review } from "../components/Review.tsx";
 import { batches } from "../engine/build.ts";
-import { NETWORKS } from "../engine/network.ts";
 import { type ScanResult, useScan } from "../hooks/useScan.ts";
 import { useFree } from "../hooks/useFree.ts";
+import { useNet } from "../hooks/useNet.ts";
 import { useTitle } from "../hooks/useTitle.ts";
 import { plural, shortAddress, xlm } from "../lib/format.ts";
-import { type Cell, cells, totals } from "../lib/tally.ts";
+import { cells, totals } from "../lib/tally.ts";
 import { Pill } from "../ui/Pill.tsx";
-import { Wordmark } from "../ui/Wordmark.tsx";
 import s from "./Scan.module.css";
 
-// Scanned on mainnet on 25 Dec 2026: 68.52 XLM held, 0.52 spendable, 131 entries Molt can drop.
-const SAMPLE = "GDZZHU2UGUP3WZTJKDC2VW6ZZWKHURMMP4JUZFLOSJRUOXQAJ6D6V2C6";
-const SAMPLE_CELLS: Cell[] = [...Array(2).fill("base"), ...Array(131).fill("free"), ...Array(3).fill("keep")];
-
-function useNet() {
-  const [params] = useSearchParams();
-  return params.get("net") === "testnet" ? NETWORKS.testnet : NETWORKS.mainnet;
-}
-
 export function Scan() {
-  const { address } = useParams();
+  const { address = "" } = useParams();
   return (
     <div data-surface>
-      <Nav narrow={!!address} />
-      {address ? <Result key={address} address={address} /> : <Home />}
+      <Nav narrow />
+      <Result key={address} address={address} />
     </div>
-  );
-}
-
-function Nav({ narrow }: { narrow: boolean }) {
-  const net = useNet();
-  return (
-    <header className={s.nav} data-narrow={narrow || undefined}>
-      <Link to="/" aria-label="Molt home">
-        <Wordmark />
-      </Link>
-      {net.name === "testnet" && <span className={s.netTag}>Testnet</span>}
-    </header>
-  );
-}
-
-function AddressForm({ initial = "", compact }: { initial?: string; compact?: boolean }) {
-  const [value, setValue] = useState(initial);
-  const [error, setError] = useState<string | null>(null);
-  const navigate = useNavigate();
-  const [params] = useSearchParams();
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    const a = value.trim().toUpperCase();
-    if (a.startsWith("M")) return setError("That's a muxed address. Use the G address it belongs to.");
-    if (!StrKey.isValidEd25519PublicKey(a)) return setError("That isn't a Stellar address. They start with G and are 56 characters long.");
-    setError(null);
-    navigate({ pathname: `/scan/${a}`, search: params.toString() });
-  }
-
-  return (
-    <form className={s.form} data-compact={compact || undefined} onSubmit={submit} noValidate>
-      <div className={s.field}>
-        <input
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder="Paste a Stellar address, G…"
-          aria-label="Stellar address"
-          aria-invalid={!!error || undefined}
-          spellCheck={false}
-          autoComplete="off"
-        />
-        <Pill type="submit">Scan</Pill>
-      </div>
-      {error && <p className={s.error} role="alert">{error}</p>}
-    </form>
-  );
-}
-
-function Home() {
-  useTitle();
-  return (
-    <main className={s.hero}>
-      <div className={s.copy}>
-        <h1>
-          Get back the XLM
-          <br />
-          your account can't spend.
-        </h1>
-        <p className={s.lead}>
-          Every token on a Stellar account locks 0.5 XLM, the scam ones you never asked for included. Molt finds the
-          dead weight and frees that XLM in as few signatures as it takes.
-        </p>
-        <AddressForm />
-        <p className={s.fine}>
-          Looking is read-only. No wallet needed. No junk of your own? <Link to="/demo">Try a test account</Link>.
-        </p>
-      </div>
-      <figure className={s.sample}>
-        <figcaption>A real account, scanned 25 Dec</figcaption>
-        <dl className={s.sampleNums}>
-          <div>
-            <dt>Holds</dt>
-            <dd>68.52 XLM</dd>
-          </div>
-          <div>
-            <dt>Can spend</dt>
-            <dd>0.52 XLM</dd>
-          </div>
-        </dl>
-        <ReserveGrid cells={SAMPLE_CELLS} />
-        <p className={s.sampleFoot}>
-          <span>
-            Molt frees <b>65.50 XLM</b> of it
-          </span>
-          <Link to={`/scan/${SAMPLE}`}>Scan it live</Link>
-        </p>
-      </figure>
-    </main>
   );
 }
 

@@ -1,180 +1,3 @@
-.nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: 1240px;
-  height: 76px;
-  margin: 0 auto;
-  padding: 0 8px;
-}
-
-.nav[data-narrow] {
-  max-width: 1080px;
-}
-
-.nav a {
-  text-decoration: none;
-}
-
-.netTag {
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--wash);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-2);
-}
-
-/* --- Home ------------------------------------------------------------------ */
-.hero {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 48px;
-  align-items: center;
-  max-width: 1240px;
-  min-height: calc(100svh - 76px - var(--gutter));
-  margin: 0 auto;
-  padding: 64px;
-  border-radius: var(--panel-radius);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.copy h1 {
-  font-size: clamp(40px, 5.4vw, 72px);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
-  animation: rise 1s var(--ease-quint) both;
-}
-
-.lead {
-  max-width: 34em;
-  margin-top: 24px;
-  font-size: 18px;
-  line-height: 1.5;
-  color: var(--ink-2);
-  animation: rise 1s 0.1s var(--ease-quint) both;
-}
-
-.copy .form {
-  margin-top: 36px;
-  animation: rise 1s 0.2s var(--ease-quint) both;
-}
-
-.fine {
-  margin-top: 12px;
-  padding-left: 20px;
-  font-size: 14px;
-  color: var(--ink-3);
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-}
-
-.sample {
-  margin: 0;
-  padding: 32px;
-  border-radius: 24px;
-  background: var(--paper);
-  animation: rise 1s 0.3s var(--ease-quint) both;
-}
-
-.sample figcaption {
-  font-size: 14px;
-  color: var(--ink-2);
-}
-
-.sampleNums {
-  display: flex;
-  gap: 40px;
-  margin: 16px 0 28px;
-}
-
-.sampleNums dt,
-.nums dt {
-  font-size: 14px;
-  color: var(--ink-2);
-}
-
-.sampleNums dd {
-  margin: 4px 0 0;
-  font-size: 34px;
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
-}
-
-.sampleFoot {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line-strong);
-  font-size: 15px;
-}
-
-.sampleFoot b {
-  color: var(--free);
-}
-
-.sampleFoot a {
-  font-weight: 600;
-  text-underline-offset: 4px;
-  text-decoration-color: var(--line-strong);
-}
-
-/* --- Address form -------------------------------------------------------------- */
-.field {
-  display: flex;
-  gap: 8px;
-  max-width: 600px;
-  padding: 6px 6px 6px 22px;
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-  transition: box-shadow 0.2s;
-}
-
-.field:focus-within {
-  box-shadow: inset 0 0 0 1.5px var(--free);
-}
-
-.field input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: none;
-  font-family: var(--mono);
-  font-size: 14px;
-}
-
-.field input::placeholder {
-  font-family: var(--sans);
-  font-size: 16px;
-  color: var(--ink-3);
-}
-
-.error {
-  margin-top: 10px;
-  padding-left: 22px;
-  font-size: 14px;
-  color: var(--scam);
-}
-
-.form[data-compact] .field {
-  max-width: none;
-  background: var(--surface);
-}
-
 /* --- Result ------------------------------------------------------------------- */
 .result {
   display: grid;
@@ -213,6 +36,11 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
   margin: 28px 0 32px;
+}
+
+.nums dt {
+  font-size: 14px;
+  color: var(--ink-2);
 }
 
 .nums dd {
@@ -354,22 +182,8 @@
   color: var(--ink-3);
 }
 
-@media (max-width: 960px) {
-  .hero {
-    grid-template-columns: 1fr;
-    min-height: 0;
-    padding: 40px 28px;
-  }
-}
 
 @media (max-width: 640px) {
-  .hero {
-    padding: 32px 20px;
-  }
-
-  .sample {
-    padding: 22px;
-  }
 
   .summary {
     padding: 24px 20px;

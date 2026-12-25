@@ -63,3 +63,9 @@
     align-items: flex-start;
   }
 }
+
+.error {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--scam);
+}

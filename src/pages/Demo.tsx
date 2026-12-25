@@ -4,8 +4,7 @@ import { buildDemo } from "../engine/demo.ts";
 import { useTitle } from "../hooks/useTitle.ts";
 import { rememberTestKey } from "../lib/wallet.ts";
 import { Pill } from "../ui/Pill.tsx";
-import { Wordmark } from "../ui/Wordmark.tsx";
-import scan from "./Scan.module.css";
+import { Nav } from "../components/Nav.tsx";
 import s from "./Demo.module.css";
 
 const CLUTTER = [
@@ -39,12 +38,7 @@ export function Demo() {
 
   return (
     <div data-surface>
-      <header className={scan.nav} data-narrow>
-        <a href="/" aria-label="Molt home">
-          <Wordmark />
-        </a>
-        <span className={scan.netTag}>Testnet</span>
-      </header>
+      <Nav narrow testnet />
       <main className={s.panel}>
         <h1>Try Molt on a cluttered test account.</h1>
         <p className={s.lead}>
@@ -62,7 +56,7 @@ export function Demo() {
           </Pill>
           <span>Takes under a minute.</span>
         </div>
-        {error && <p className={scan.error} role="alert">{error}</p>}
+        {error && <p className={s.error} role="alert">{error}</p>}
       </main>
     </div>
   );

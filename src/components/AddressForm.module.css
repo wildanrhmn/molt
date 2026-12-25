@@ -1,0 +1,42 @@
+.field {
+  display: flex;
+  gap: 8px;
+  max-width: 600px;
+  padding: 6px 6px 6px 22px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: box-shadow 0.2s;
+}
+
+.field:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--free);
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.field input::placeholder {
+  font-family: var(--sans);
+  font-size: 16px;
+  color: var(--ink-3);
+}
+
+.error {
+  margin-top: 10px;
+  padding-left: 22px;
+  font-size: 14px;
+  color: var(--scam);
+}
+
+.form[data-compact] .field {
+  max-width: none;
+  background: var(--surface);
+}
