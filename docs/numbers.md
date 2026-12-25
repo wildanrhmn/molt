@@ -1,7 +1,7 @@
 # The numbers
 
 Every figure on the landing page, and where it comes from. All of them were read from mainnet
-between 21 and 25 December 2026, using Horizon and the Stellar Expert directory. Estimates are
+on 25 December 2026 (around ledger 66,183,200), using Horizon and the Stellar Expert directory. Estimates are
 marked **(est.)**.
 
 | Figure | Value | How |

@@ -37,8 +37,8 @@ export function Wallets() {
             For wallets. <span className={p.dim}>Get back the XLM you lend.</span>
           </h2>
           <p className={p.lead} data-rise>
-            Opening an account locks your XLM, and only the user's key can close it. Wallets already have 2.08M XLM stuck
-            behind a million empty accounts.
+            Opening an account locks your XLM, and only the user's key can close it. An estimated 2.08M XLM is already
+            stuck behind about a million empty accounts that wallets opened.
           </p>
         </div>
 

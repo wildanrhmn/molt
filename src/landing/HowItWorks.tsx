@@ -13,7 +13,7 @@ const STEPS = [
   },
   {
     title: "Every token gets a verdict.",
-    body: "Scam tokens, tokens whose issuer has gone and worthless dust are set to go. Anything people still buy is left for you to decide.",
+    body: "Scam tokens, tokens whose issuer has gone and worthless dust are set to go. Anything worth something is left for you to decide.",
   },
   {
     title: "Sign a few times, not a hundred.",
