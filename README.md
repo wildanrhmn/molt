@@ -19,6 +19,8 @@
 </p>
 
 <p align="center">
+  <a href="https://molt-mauve.vercel.app">Live app</a> ·
+  <a href="https://molt-mauve.vercel.app/demo">Try it on a test account</a> ·
   <a href="docs/testnet-runs.md">Testnet run log</a> ·
   <a href="docs/numbers.md">The numbers</a> ·
   <a href="#how-to-run">How to run</a>
@@ -149,8 +151,8 @@ token (`op_invalid_limit`).
 - **A mainnet cleanup hasn't been run yet.** Every transaction so far is on testnet. The operations
   and the code path are the same.
 - **The testnet scam list is a stand-in.** The directory only covers mainnet. The cleanup script
-  marks its own fake scam issuer as flagged. In the in-app demo, that token shows up as one nobody
-  buys, which is still burned.
+  marks its own fake scam issuer as flagged. In the in-app demo, that token shows up as worthless,
+  and worthless tokens are burned too.
 - **The test script charges a fee, the app doesn't.** The engine can add a fee payment to each batch
   for wallets that build on it (`batches(…, fee)`). The cleanup script turns it on at 10% to test
   it. The app passes no fee.
@@ -202,6 +204,8 @@ flowchart TB
 ## How to run
 
 Node 22.18 or newer. Nothing else: no keys, no environment variables, no backend.
+
+It's also live at [molt-mauve.vercel.app](https://molt-mauve.vercel.app). To run it yourself:
 
 ```bash
 npm ci
