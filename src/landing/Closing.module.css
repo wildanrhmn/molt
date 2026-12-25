@@ -1,0 +1,115 @@
+.night {
+  margin-top: var(--gutter);
+  border-radius: var(--panel-radius);
+  background: #0f1412;
+  color: #eef1ec;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(40px, 6vw, 96px);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(64px, 8vw, 120px) clamp(20px, 4vw, 56px);
+}
+
+.title {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(44px, 5.6vw, 80px);
+  font-variation-settings: "wdth" 88;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.dim {
+  color: rgb(238 241 236 / 0.4);
+}
+
+/* The form keeps its light look on the dark panel. */
+.form {
+  --ink: #0f1412;
+  --ink-2: color-mix(in oklab, #0f1412 64%, transparent);
+  --ink-3: color-mix(in oklab, #0f1412 46%, transparent);
+  --line-strong: transparent;
+  margin-top: clamp(28px, 3.5vw, 44px);
+  color: var(--ink);
+}
+
+.form [role="alert"] {
+  color: #ff8a7a;
+}
+
+.alt {
+  margin-top: 18px;
+  padding-left: 22px;
+  font-size: 15px;
+  color: rgb(238 241 236 / 0.55);
+}
+
+.alt a {
+  color: #eef1ec;
+  text-decoration: underline;
+  text-decoration-color: rgb(238 241 236 / 0.35);
+  text-underline-offset: 3px;
+}
+
+.alt a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* --- The account's squares, freed ----------------------------------------------------- */
+.field {
+  margin: 0;
+}
+
+.squares {
+  display: grid;
+  grid-template-columns: repeat(17, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 440px;
+  margin-left: auto;
+}
+
+.squares i {
+  aspect-ratio: 1;
+  border-radius: 3px;
+}
+
+.squares [data-sq="free"] {
+  background: color-mix(in oklab, #4f6dff 80%, #0f1412);
+}
+
+.squares [data-sq="keep"] {
+  background: rgb(238 241 236 / 0.28);
+}
+
+.squares [data-sq="base"] {
+  box-shadow: inset 0 0 0 1.5px rgb(238 241 236 / 0.4);
+}
+
+.field figcaption {
+  max-width: 440px;
+  margin: 14px 0 0 auto;
+  font-size: 13.5px;
+  color: rgb(238 241 236 / 0.45);
+}
+
+@media (max-width: 900px) {
+  .inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .alt {
+    padding-left: 0;
+  }
+
+  .squares {
+    gap: 4px;
+  }
+}
