@@ -1,73 +1,72 @@
-.facts {
+.grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  max-width: 1240px;
-  margin: var(--gutter) auto 0;
-  border-radius: var(--panel-radius);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+
+.lead {
+  max-width: 24rem;
+  margin-top: 20px;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line-strong);
 }
 
 .fact {
-  padding: 36px 32px 40px;
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 1s var(--ease-quint), transform 1s var(--ease-quint);
+  padding: 24px 24px 28px 0;
+  border-bottom: 1px solid var(--line);
 }
 
-.fact + .fact {
-  box-shadow: inset 1px 0 0 var(--line);
+.fact:nth-child(even) {
+  padding-left: 24px;
+  border-left: 1px solid var(--line);
 }
 
-.facts[data-in] .fact {
-  opacity: 1;
-  transform: none;
+.fact dd {
+  margin: 0;
 }
 
-.fact b {
-  display: block;
-  font-size: clamp(32px, 3.4vw, 46px);
+.fact dt {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.fact .value {
+  margin-top: 6px;
+  font-family: var(--display);
+  font-size: 26px;
   font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
-.fact:first-child b {
-  color: var(--free);
-}
-
-.fact p {
-  max-width: 22em;
-  margin-top: 14px;
+.fact .note {
+  margin-top: 8px;
+  max-width: 22rem;
   font-size: 15px;
+  line-height: 1.45;
   color: var(--ink-2);
 }
 
-@media (max-width: 960px) {
-  .facts {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .fact:nth-child(3) {
-    box-shadow: inset 0 1px 0 var(--line);
-  }
-
-  .fact:nth-child(4) {
-    box-shadow: inset 1px 1px 0 var(--line);
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 520px) {
-  .facts {
+@media (max-width: 560px) {
+  .list {
     grid-template-columns: 1fr;
   }
 
-  .fact {
-    padding: 26px 22px 28px;
-  }
-
-  .fact + .fact,
-  .fact:nth-child(4) {
-    box-shadow: inset 0 1px 0 var(--line);
+  .fact,
+  .fact:nth-child(even) {
+    padding: 20px 0 22px;
+    border-left: 0;
   }
 }

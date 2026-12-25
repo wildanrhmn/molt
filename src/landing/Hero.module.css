@@ -1,82 +1,152 @@
 .hero {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 48px;
-  align-items: center;
-  max-width: 1240px;
-  min-height: calc(100svh - 76px - var(--gutter));
-  margin: 0 auto;
-  padding: 64px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: var(--gutter);
   border-radius: var(--panel-radius);
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
 }
 
-.copy h1 {
-  font-size: clamp(40px, 5.4vw, 72px);
+/* A soft wash of cobalt pooling at the bottom of the panel, under the card. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(42% 55% at 78% 100%, rgb(35 71 212 / 0.16), transparent 70%),
+    radial-gradient(38% 45% at 56% 108%, rgb(124 170 255 / 0.22), transparent 70%),
+    radial-gradient(30% 40% at 98% 70%, rgb(227 232 251 / 0.95), transparent 70%);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+  max-width: 1240px;
+  min-height: min(860px, calc(100svh - var(--gutter) * 2));
+  margin: 0 auto;
+  padding: 136px clamp(20px, 4vw, 56px) 72px;
+}
+
+.copy {
+  max-width: 600px;
+}
+
+.title {
+  perspective: 600px;
+  font-family: var(--display);
   font-weight: 600;
-  line-height: 1;
+  font-size: clamp(42px, 5vw, 70px);
+  font-variation-settings: "wdth" 88;
+  line-height: 1.02;
   letter-spacing: -0.045em;
   text-wrap: balance;
-  animation: rise 1s var(--ease-quint) both;
 }
 
-.lead {
-  max-width: 34em;
-  margin-top: 24px;
-  font-size: 18px;
-  line-height: 1.5;
-  color: var(--ink-2);
-  animation: rise 1s 0.1s var(--ease-quint) both;
+.title [data-line] {
+  display: block;
 }
 
-.copy form {
-  margin-top: 36px;
-  animation: rise 1s 0.2s var(--ease-quint) both;
-}
-
-.fine {
-  margin-top: 12px;
-  padding-left: 20px;
-  font-size: 14px;
+.dim {
   color: var(--ink-3);
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
+.lead {
+  max-width: 34rem;
+  margin-top: 24px;
+  font-size: clamp(17px, 1.5vw, 19px);
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  color: var(--ink-2);
+  text-wrap: pretty;
 }
 
-.sample {
+.actions {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 36px;
+}
+
+.form {
+  width: 100%;
+  max-width: 560px;
+}
+
+.quiet {
+  margin-left: 22px;
+  padding: 8px 2px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 4px) / 0 1.5px no-repeat;
+  transition: background-size 0.45s var(--ease-quint);
+}
+
+.quiet:hover {
+  background-size: 100% 1.5px;
+}
+
+/* --- The real account ---------------------------------------------------------- */
+.card {
+  width: 100%;
+  max-width: 520px;
   margin: 0;
-  padding: 32px;
+  justify-self: end;
   border-radius: 24px;
-  background: var(--paper);
-  animation: rise 1s 0.3s var(--ease-quint) both;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  text-align: left;
 }
 
-.sample figcaption {
-  font-size: 14px;
-  color: var(--ink-2);
-}
-
-.sampleNums {
+.cardHead {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px 36px;
-  margin: 16px 0 28px;
-}
-
-.sampleNums dt {
-  font-size: 14px;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
   color: var(--ink-2);
 }
 
-.sampleNums dd::after {
+.cardHead a {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong);
+}
+
+.nums {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 20px 22px 4px;
+}
+
+.nums dt {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.nums dd {
+  margin: 4px 0 0;
+  font: 600 36px/1.05 var(--display);
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.nums dd::after {
   content: " XLM";
-  font-size: 0.55em;
+  font-size: 0.42em;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--ink-3);
 }
 
@@ -86,7 +156,7 @@
   transition: opacity 0.8s 0.9s var(--ease-quint), transform 0.8s 0.9s var(--ease-quint);
 }
 
-.sample[data-shed] .after {
+.card[data-shed] .after {
   opacity: 1;
   transform: none;
 }
@@ -95,51 +165,65 @@
   color: var(--free);
 }
 
-.sampleNums dd {
-  margin: 4px 0 0;
-  font-size: 34px;
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
+.gridWrap {
+  padding: 20px 22px 22px;
 }
 
-.sampleFoot {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line-strong);
-  font-size: 15px;
+.cardFoot {
+  padding: 16px 22px 18px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink-2);
 }
 
-.sampleFoot b {
+.cardFoot b {
   color: var(--free);
-}
-
-.sampleFoot a {
-  flex-shrink: 0;
-  white-space: nowrap;
   font-weight: 600;
-  text-underline-offset: 4px;
-  text-decoration-color: var(--line-strong);
 }
 
-@media (max-width: 960px) {
-  .hero {
+@media (max-width: 1020px) {
+  .grid {
     grid-template-columns: 1fr;
+    justify-items: center;
     min-height: 0;
-    padding: 40px 28px;
+    padding-top: 120px;
+    text-align: center;
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .actions {
+    justify-items: center;
+    width: 100%;
+  }
+
+  .form {
+    text-align: left;
+  }
+
+  .quiet {
+    margin-left: 0;
+  }
+
+  .card {
+    justify-self: center;
   }
 }
 
-@media (max-width: 640px) {
-  .hero {
-    padding: 32px 20px;
+@media (max-width: 520px) {
+  .grid {
+    padding: 104px 12px 12px;
   }
 
-  .sample {
-    padding: 22px;
+  .nums dd {
+    font-size: 28px;
+  }
+
+  .gridWrap {
+    padding: 16px;
   }
 }
