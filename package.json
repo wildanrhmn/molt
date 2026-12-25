@@ -12,7 +12,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "e2e:testnet": "node scripts/testnet-e2e.ts"
+    "e2e:testnet": "node scripts/testnet-e2e.ts",
+    "flagged": "node scripts/flagged.ts"
   },
   "dependencies": {
     "@creit.tech/stellar-wallets-kit": "^2.8.0",
