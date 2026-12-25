@@ -1,4 +1,5 @@
 import { useTitle } from "../hooks/useTitle.ts";
+import { Answers } from "./Answers.tsx";
 import { Facts } from "./Facts.tsx";
 import { Hero } from "./Hero.tsx";
 import { HowItWorks } from "./HowItWorks.tsx";
@@ -17,6 +18,7 @@ export function Landing() {
         <Numbers />
         <HowItWorks />
         <Wallets />
+        <Answers />
       </main>
     </div>
   );
