@@ -7,41 +7,29 @@
   background: var(--surface);
 }
 
-/* A soft wash of cobalt pooling at the bottom of the panel, under the card. */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(42% 55% at 78% 100%, rgb(35 71 212 / 0.16), transparent 70%),
-    radial-gradient(38% 45% at 56% 108%, rgb(124 170 255 / 0.22), transparent 70%),
-    radial-gradient(30% 40% at 98% 70%, rgb(227 232 251 / 0.95), transparent 70%);
-}
-
-.grid {
+.inner {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(32px, 5vw, 72px);
+  gap: clamp(28px, 6vh, 80px);
   max-width: 1240px;
-  min-height: min(860px, calc(100svh - var(--gutter) * 2));
   margin: 0 auto;
-  padding: 136px clamp(20px, 4vw, 56px) 72px;
+  padding: clamp(100px, 16vh, 148px) clamp(20px, 4vw, 56px) clamp(28px, 5vh, 56px);
 }
 
-.copy {
-  max-width: 600px;
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(32px, 5vw, 80px);
 }
 
 .title {
   perspective: 600px;
   font-family: var(--display);
   font-weight: 600;
-  font-size: clamp(42px, 5vw, 70px);
-  font-variation-settings: "wdth" 88;
-  line-height: 1.02;
-  letter-spacing: -0.045em;
+  font-size: clamp(40px, min(5.8vw, 7.4vh), 84px);
+  font-variation-settings: "wdth" 86;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
   text-wrap: balance;
 }
 
@@ -53,177 +41,39 @@
   color: var(--ink-3);
 }
 
+.side {
+  display: grid;
+  gap: clamp(18px, 3.5vh, 32px);
+  padding-bottom: 8px;
+}
+
 .lead {
-  max-width: 34rem;
-  margin-top: 24px;
-  font-size: clamp(17px, 1.5vw, 19px);
+  font-size: 17px;
   line-height: 1.5;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   color: var(--ink-2);
   text-wrap: pretty;
 }
 
-.actions {
-  display: grid;
-  justify-items: start;
-  gap: 10px;
-  margin-top: 36px;
-}
-
-.form {
-  width: 100%;
-  max-width: 560px;
-}
-
-.quiet {
-  margin-left: 22px;
-  padding: 8px 2px;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 500;
-  text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 4px) / 0 1.5px no-repeat;
-  transition: background-size 0.45s var(--ease-quint);
-}
-
-.quiet:hover {
-  background-size: 100% 1.5px;
-}
-
-/* --- The real account ---------------------------------------------------------- */
-.card {
-  width: 100%;
-  max-width: 520px;
-  margin: 0;
-  justify-self: end;
-  border-radius: 24px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-  text-align: left;
-}
-
-.cardHead {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px 22px;
-  border-bottom: 1px solid var(--line);
+.fine {
+  margin: 10px 0 0 22px;
   font-size: 13px;
-  color: var(--ink-2);
-}
-
-.cardHead a {
-  font-weight: 600;
-  color: var(--ink);
-  white-space: nowrap;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--line-strong);
-}
-
-.nums {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0;
-  padding: 20px 22px 4px;
-}
-
-.nums dt {
-  font-size: 13px;
-  color: var(--ink-2);
-}
-
-.nums dd {
-  margin: 4px 0 0;
-  font: 600 36px/1.05 var(--display);
-  font-variation-settings: "wdth" 88;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-}
-
-.nums dd::after {
-  content: " XLM";
-  font-size: 0.42em;
-  font-weight: 500;
-  letter-spacing: 0;
   color: var(--ink-3);
 }
 
-.after {
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.8s 0.9s var(--ease-quint), transform 0.8s 0.9s var(--ease-quint);
-}
-
-.card[data-shed] .after {
-  opacity: 1;
-  transform: none;
-}
-
-.after dd {
-  color: var(--free);
-}
-
-.gridWrap {
-  padding: 20px 22px 22px;
-}
-
-.cardFoot {
-  padding: 16px 22px 18px;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
-  color: var(--ink-2);
-}
-
-.cardFoot b {
-  color: var(--free);
-  font-weight: 600;
-}
-
-@media (max-width: 1020px) {
-  .grid {
+@media (max-width: 960px) {
+  .top {
     grid-template-columns: 1fr;
-    justify-items: center;
-    min-height: 0;
-    padding-top: 120px;
-    text-align: center;
-  }
-
-  .copy {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .actions {
-    justify-items: center;
-    width: 100%;
-  }
-
-  .form {
-    text-align: left;
-  }
-
-  .quiet {
-    margin-left: 0;
-  }
-
-  .card {
-    justify-self: center;
+    align-items: start;
   }
 }
 
 @media (max-width: 520px) {
-  .grid {
-    padding: 104px 12px 12px;
+  .inner {
+    padding: 104px 16px 24px;
   }
 
-  .nums dd {
-    font-size: 28px;
-  }
-
-  .gridWrap {
-    padding: 16px;
+  .fine {
+    margin-left: 4px;
   }
 }

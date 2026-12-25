@@ -2,7 +2,7 @@ import type { Cell } from "../lib/tally.ts";
 import s from "./ReserveGrid.module.css";
 
 /** One square per 0.5 XLM the account must hold. Cobalt squares are the ones coming back. */
-export function ReserveGrid({ cells, loading, sweep }: { cells: Cell[]; loading?: boolean; sweep?: boolean }) {
+export function ReserveGrid({ cells, loading }: { cells: Cell[]; loading?: boolean }) {
   return (
     <div
       className={s.grid}
@@ -12,11 +12,7 @@ export function ReserveGrid({ cells, loading, sweep }: { cells: Cell[]; loading?
         <i
           key={i}
           data-cell={c}
-          style={{
-            animationDelay: `${Math.min(i, 400) * 2.5}ms`,
-            // A sweep turns cells over one after another instead of all at once.
-            transitionDelay: sweep ? `${i * 6}ms` : undefined,
-          }}
+          style={{ animationDelay: `${Math.min(i, 400) * 2.5}ms` }}
         />
       ))}
     </div>
