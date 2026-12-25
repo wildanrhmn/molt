@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "e2e:testnet": "node scripts/testnet-e2e.ts",
+    "e2e:reclaim": "node scripts/reclaim-testnet.ts",
     "flagged": "node scripts/flagged.ts"
   },
   "dependencies": {

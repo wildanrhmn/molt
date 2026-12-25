@@ -1,0 +1,264 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px 48px;
+}
+
+.head p {
+  max-width: 25rem;
+}
+
+.card {
+  margin: clamp(32px, 4vw, 52px) 0 0;
+  padding: 24px 28px 20px;
+  border-radius: 22px;
+  background: color-mix(in oklab, var(--ink) 3.5%, var(--surface));
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend i {
+  width: 18px;
+  height: 0;
+  border-top: 2px solid var(--free);
+}
+
+.legend i[data-k="without"] {
+  margin-left: 10px;
+  border-top: 2px dashed color-mix(in oklab, var(--ink) 40%, transparent);
+}
+
+/* --- The chart ---------------------------------------------------------------------- */
+.plot {
+  position: relative;
+  height: clamp(220px, 24vw, 290px);
+  margin: 18px 0 0 28px;
+}
+
+.grid {
+  position: absolute;
+  left: -28px;
+  right: 0;
+  top: var(--y);
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 500 12px var(--mono);
+  color: var(--ink-3);
+}
+
+.grid::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+}
+
+.lines svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.lines path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.area {
+  fill: color-mix(in oklab, var(--free) 6%, transparent) !important;
+}
+
+.with {
+  stroke: var(--free);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.without {
+  stroke: color-mix(in oklab, var(--ink) 40%, transparent);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+
+.dot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2.5px var(--free);
+  transform: translate(-50%, -50%);
+}
+
+.mark {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-6px, calc(-100% - 14px));
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.mark[data-side="below"] {
+  transform: translate(12px, 14px);
+}
+
+.mark b {
+  margin-right: 4px;
+  font: 600 15px var(--mono);
+  color: var(--ink);
+}
+
+.stuck {
+  position: absolute;
+  right: 0;
+  top: var(--y);
+  transform: translateY(12px);
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+.back {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(18px, -50%);
+  font: 600 clamp(30px, 3.4vw, 46px) var(--display);
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: var(--free);
+  white-space: nowrap;
+}
+
+.back small {
+  display: block;
+  margin-top: 6px;
+  font: 400 14px var(--sans);
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+
+/* --- Time along the bottom ---------------------------------------------------------- */
+.axis {
+  position: relative;
+  height: 28px;
+  margin: 10px 0 0 28px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.axis span {
+  position: absolute;
+  left: var(--x);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.axis .span {
+  left: var(--a);
+  right: calc(100% - var(--b));
+  transform: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.axis .span::before,
+.axis .span::after {
+  content: "";
+  flex: 1;
+  height: 7px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.axis .span::before {
+  border-left: 1px solid var(--line-strong);
+}
+
+.axis .span::after {
+  border-right: 1px solid var(--line-strong);
+}
+
+/* --- Three guarantees --------------------------------------------------------------- */
+.proof {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proof li {
+  padding-top: 14px;
+  border-top: 1px solid var(--line-strong);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.proof b {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  .card {
+    padding: 22px 18px 18px;
+  }
+
+  .mark {
+    font-size: 12.5px;
+  }
+
+  .mark b {
+    font-size: 13px;
+  }
+
+  [data-minor] {
+    display: none;
+  }
+
+  .back {
+    top: 74%;
+    transform: translate(calc(-100% - 12px), -50%);
+    font-size: 26px;
+    text-align: right;
+  }
+
+  .back small {
+    font-size: 12.5px;
+  }
+
+  .proof {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
