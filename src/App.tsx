@@ -1,5 +1,6 @@
 import { useLayoutEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Demo } from "./pages/Demo.tsx";
 import { Scan } from "./pages/Scan.tsx";
 
 function ScrollToTop() {
@@ -17,6 +18,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Scan />} />
         <Route path="/scan/:address" element={<Scan />} />
+        <Route path="/demo" element={<Demo />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

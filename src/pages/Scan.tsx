@@ -96,7 +96,9 @@ function Home() {
           dead weight and frees that XLM in as few signatures as it takes.
         </p>
         <AddressForm />
-        <p className={s.fine}>Looking is read-only. No wallet needed.</p>
+        <p className={s.fine}>
+          Looking is read-only. No wallet needed. No junk of your own? <Link to="/demo">Try a test account</Link>.
+        </p>
       </div>
       <figure className={s.sample}>
         <figcaption>A real account, scanned 25 Dec</figcaption>
