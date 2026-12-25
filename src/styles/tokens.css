@@ -1,0 +1,40 @@
+@import "@fontsource-variable/instrument-sans/standard.css";
+@import "@fontsource-variable/geist-mono/index.css";
+
+/* Paper with rounded panels on it. Cobalt marks XLM coming back; vermilion marks scams. */
+:root {
+  --paper: #f2f3ef;
+  --surface: #ffffff;
+  --well: #eceee9;
+  --ink: #0f1412;
+  --ink-1: color-mix(in oklab, var(--ink) 88%, transparent);
+  --ink-2: color-mix(in oklab, var(--ink) 64%, transparent);
+  --ink-3: color-mix(in oklab, var(--ink) 46%, transparent);
+  --line: color-mix(in oklab, var(--ink) 7%, transparent);
+  --line-strong: color-mix(in oklab, var(--ink) 12%, transparent);
+  --wash: color-mix(in oklab, var(--ink) 4%, transparent);
+
+  --free: #2347d4;
+  --free-hover: #1c3ab0;
+  --free-soft: #e3e8fb;
+  --scam: #c8401a;
+  --scam-soft: #fbe4da;
+
+  --sans: "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --ease-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --float: 0 0 0 1px var(--line), 0 8px 24px rgb(15 20 18 / 0.06);
+
+  --panel-radius: 32px;
+  --gutter: 24px;
+
+  color-scheme: light;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --panel-radius: 24px;
+    --gutter: 12px;
+  }
+}
