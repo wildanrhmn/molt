@@ -1,0 +1,99 @@
+.receipt {
+  padding: 40px;
+  border-radius: var(--panel-radius);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  animation: rise 1s var(--ease-quint) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.kicker {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.receipt h2 {
+  margin-top: 8px;
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.receipt h2 span {
+  color: var(--free);
+}
+
+.nums {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin: 36px 0 28px;
+}
+
+.nums dt {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.nums dd {
+  margin: 6px 0 0;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.txs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.txs li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.txs li span {
+  color: var(--ink-2);
+}
+
+.txs a {
+  text-decoration: none;
+}
+
+.txs a:hover code {
+  text-decoration: underline;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 640px) {
+  .receipt {
+    padding: 28px 20px;
+  }
+
+  .nums {
+    grid-template-columns: 1fr 1fr;
+  }
+}

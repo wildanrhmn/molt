@@ -1,0 +1,66 @@
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: min(720px, calc(100% - 2 * var(--gutter)));
+  padding: 10px 10px 10px 26px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  transform: translateX(-50%);
+  animation: dock 0.8s 0.4s var(--ease-quint) both;
+}
+
+@keyframes dock {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 24px);
+  }
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.text b {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.text span {
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.6);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dock button:disabled {
+  background: rgb(255 255 255 / 0.1);
+  color: rgb(255 255 255 / 0.4);
+}
+
+.dock[data-state="failed"] .text span {
+  white-space: normal;
+}
+
+@media (max-width: 640px) {
+  .dock {
+    bottom: 12px;
+    gap: 12px;
+    padding-left: 20px;
+    border-radius: 28px;
+  }
+
+  .dock button {
+    padding: 0 18px;
+  }
+}

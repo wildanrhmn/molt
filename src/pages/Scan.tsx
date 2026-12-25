@@ -2,12 +2,15 @@ import { StrKey } from "@stellar/stellar-sdk";
 import { type FormEvent, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { GridLegend, ReserveGrid } from "../components/ReserveGrid.tsx";
+import { Dock } from "../components/Dock.tsx";
+import { Receipt } from "../components/Receipt.tsx";
 import { Review } from "../components/Review.tsx";
 import { batches } from "../engine/build.ts";
 import { NETWORKS } from "../engine/network.ts";
 import { type ScanResult, useScan } from "../hooks/useScan.ts";
+import { useFree } from "../hooks/useFree.ts";
 import { useTitle } from "../hooks/useTitle.ts";
-import { amount, plural, shortAddress, xlm } from "../lib/format.ts";
+import { plural, shortAddress, xlm } from "../lib/format.ts";
 import { type Cell, cells, totals } from "../lib/tally.ts";
 import { Pill } from "../ui/Pill.tsx";
 import { Wordmark } from "../ui/Wordmark.tsx";
@@ -129,7 +132,7 @@ function Result({ address }: { address: string }) {
     <main className={s.result}>
       <AddressForm initial={address} compact />
       {status.phase === "ready" ? (
-        <Ready address={address} result={status.result} />
+        <Ready key={status.result.at} address={address} result={status.result} onRescan={() => setAttempt((n) => n + 1)} />
       ) : (
         <section className={s.summary}>
           <p className={s.who}>
@@ -160,8 +163,10 @@ function Result({ address }: { address: string }) {
   );
 }
 
-function Ready({ address, result }: { address: string; result: ScanResult }) {
+function Ready({ address, result, onRescan }: { address: string; result: ScanResult; onRescan: () => void }) {
   const { state, plan } = result;
+  const net = useNet();
+  const { status, connect, free } = useFree(net, address);
   const [on, setOn] = useState(() => new Set(plan.items.filter((i) => i.on).map((i) => i.id)));
   const t = useMemo(() => totals(state, plan, on), [state, plan, on]);
   const grid = useMemo(() => cells(state, plan, on), [state, plan, on]);
@@ -177,6 +182,11 @@ function Ready({ address, result }: { address: string; result: ScanResult }) {
   }
 
   const clean = plan.items.length === 0;
+
+  if (status.phase === "done") {
+    return <Receipt net={net} before={state} after={status.after} hashes={status.hashes} onRescan={onRescan} />;
+  }
+  const locked = status.phase === "working";
 
   return (
     <>
@@ -209,7 +219,9 @@ function Ready({ address, result }: { address: string; result: ScanResult }) {
           <p>Every entry on this account is either in use or not Molt's to remove.</p>
         </section>
       ) : (
-        <Review items={plan.items} on={on} onChange={change} />
+        <fieldset className={s.review} disabled={locked}>
+          <Review items={plan.items} on={on} onChange={change} />
+        </fieldset>
       )}
 
       {(plan.held.length > 0 || plan.spam > 0) && (
@@ -236,21 +248,7 @@ function Ready({ address, result }: { address: string; result: ScanResult }) {
       )}
 
       {!clean && (
-        <div className={s.dock}>
-          <div className={s.dockText}>
-            <b>{t.frees > 0n ? `Free ${xlm(t.frees)} XLM` : "Nothing chosen"}</b>
-            <span>
-              {[
-                t.gains > 0n && `+${xlm(t.gains)} XLM from sales and claims`,
-                ...t.tokens.map((k) => `+${amount(k.amount)} ${k.code}`),
-                signatures > 0 && plural(signatures, "signature"),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
-          </div>
-          <Pill disabled={t.chosen.length === 0}>Connect wallet to free it</Pill>
-        </div>
+        <Dock totals={t} signatures={signatures} status={status} onConnect={connect} onFree={free} onRescan={onRescan} />
       )}
     </>
   );
