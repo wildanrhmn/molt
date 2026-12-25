@@ -1,0 +1,384 @@
+.title {
+  max-width: 34rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 96px);
+  margin-top: clamp(40px, 5vw, 72px);
+}
+
+/* Steps, with a rail that fills as the page scrolls past them. */
+.steps {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 44px;
+  list-style: none;
+}
+
+.rail {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 13px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+
+.rail > span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--free);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+
+.step {
+  position: relative;
+  min-height: 46svh;
+  padding-bottom: 40px;
+  color: var(--ink-3);
+  transition: color 0.4s var(--ease-quint);
+}
+
+.step:last-child {
+  min-height: 0;
+  padding-bottom: 12svh;
+}
+
+.step[data-active] {
+  color: var(--ink);
+}
+
+.num {
+  position: absolute;
+  top: 0;
+  left: -44px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  font-family: var(--mono);
+  font-size: 13px;
+  transition: background 0.4s var(--ease-quint), color 0.4s var(--ease-quint), box-shadow 0.4s var(--ease-quint);
+}
+
+.step[data-active] .num {
+  background: var(--free);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--surface);
+}
+
+.step h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(24px, 2.3vw, 32px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 88;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.step > p {
+  max-width: 26rem;
+  margin: 12px 0 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  opacity: 0.55;
+  transition: opacity 0.4s var(--ease-quint);
+}
+
+.step[data-active] > p {
+  opacity: 1;
+}
+
+.inline {
+  display: none;
+}
+
+/* The card stays in view beside the steps. No tray behind it. */
+.stage {
+  position: sticky;
+  top: max(100px, calc(50svh - 260px));
+  align-self: start;
+}
+
+.note {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.card {
+  max-width: 440px;
+  margin: 0 auto;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.status {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--wash);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-1);
+  transition: background 0.4s var(--ease-quint), color 0.4s var(--ease-quint);
+}
+
+.status[data-done] {
+  background: var(--free);
+  color: #fff;
+}
+
+/* Figures and keys for every step share one grid cell, so the card never changes height. */
+.faces {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.faces > * {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.5s var(--ease-quint), transform 0.7s var(--ease-quint), visibility 0s 0.5s;
+}
+
+.faces > [data-shown] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.8s var(--ease-quint) 0.25s, transform 1s var(--ease-quint) 0.25s, visibility 0s;
+}
+
+.figure {
+  display: grid;
+  gap: 8px;
+  padding: 26px 26px 0;
+}
+
+.label {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.big {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--display);
+  font-size: 56px;
+  font-weight: 600;
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.big[data-blue] {
+  color: var(--free);
+}
+
+.big small {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink-3);
+}
+
+/* One bar for the account's whole balance. Parts resize and recolour as the steps go by. */
+.bar {
+  display: flex;
+  height: 20px;
+  margin: 28px 26px 0;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.bar i {
+  flex: 0 1 auto;
+  height: 100%;
+  margin-right: 3px;
+  background: var(--tone, transparent);
+  transition: width 1s var(--ease-quint), margin 0.8s var(--ease-quint), background-color 0.8s var(--ease-quint), box-shadow 0.8s var(--ease-quint);
+}
+
+.bar i:last-child {
+  margin-right: 0;
+}
+
+.bar [data-part="spend"] {
+  --tone: var(--ink);
+  min-width: 5px;
+  border-radius: 6px 0 0 6px;
+}
+
+.bar [data-part^="j"],
+.bar [data-part="kept"] {
+  --tone: color-mix(in oklab, var(--ink) 24%, transparent);
+}
+
+.bar [data-part="minimum"] {
+  --tone: color-mix(in oklab, var(--ink) 10%, transparent);
+}
+
+/* Before sorting, the locked XLM reads as one block. */
+.bar[data-at="0"] [data-part^="j"]:not([data-part="j2"]),
+.bar[data-at="0"] [data-part="j2"] {
+  margin-right: 0;
+}
+
+.bar[data-at="1"] [data-part="j0"] {
+  --tone: var(--scam);
+}
+
+.bar[data-at="1"] [data-part="j1"] {
+  --tone: color-mix(in oklab, var(--ink) 46%, transparent);
+}
+
+.bar[data-at="1"] [data-part="j2"] {
+  --tone: color-mix(in oklab, var(--ink) 24%, transparent);
+}
+
+.bar:not([data-at="0"]) [data-part="kept"] {
+  --tone: transparent;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ink) 30%, transparent);
+}
+
+.bar[data-at="2"] [data-part^="j"],
+.bar[data-at="3"] [data-part^="j"],
+.bar[data-at="3"] [data-part="spend"] {
+  --tone: var(--free);
+}
+
+/* Done: the freed XLM joins what could be spent, as one block. */
+.bar[data-at="3"] [data-part="spend"],
+.bar[data-at="3"] [data-part="j0"],
+.bar[data-at="3"] [data-part="j1"] {
+  margin-right: 0;
+}
+
+.keys {
+  display: grid;
+  gap: 0;
+  margin: 20px 26px 24px;
+  padding: 0;
+  list-style: none;
+  align-content: start;
+}
+
+.keys li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.keys li:first-child {
+  border-top: 0;
+}
+
+.keys b {
+  font: 400 13px var(--mono);
+  color: var(--ink);
+}
+
+.keys i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.keys [data-tone="spend"] { background: var(--ink); }
+.keys [data-tone="locked"] { background: color-mix(in oklab, var(--ink) 24%, transparent); }
+.keys [data-tone="minimum"] { background: color-mix(in oklab, var(--ink) 10%, transparent); }
+.keys [data-tone="scam"] { background: var(--scam); }
+.keys [data-tone="gone"] { background: color-mix(in oklab, var(--ink) 46%, transparent); }
+.keys [data-tone="dead"] { background: color-mix(in oklab, var(--ink) 24%, transparent); }
+.keys [data-tone="kept"] { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ink) 30%, transparent); }
+.keys [data-tone="free"] { background: var(--free); }
+
+.mono {
+  font-family: var(--mono);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faces > *,
+  .faces > [data-shown],
+  .bar i {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Phones: nothing stays in view; each step shows its own card. */
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage,
+  .rail {
+    display: none;
+  }
+
+  .steps {
+    padding-left: 0;
+  }
+
+  .step,
+  .step:last-child {
+    min-height: 0;
+    padding: 0 0 44px;
+    color: var(--ink);
+  }
+
+  .step:last-child {
+    padding-bottom: 0;
+  }
+
+  .step > p {
+    opacity: 1;
+  }
+
+  .num {
+    position: static;
+    margin-bottom: 14px;
+    background: var(--free);
+    color: #fff;
+  }
+
+  .inline .faces > :not([data-shown]) {
+    display: none;
+  }
+
+  .inline {
+    display: block;
+    margin-top: 20px;
+  }
+}

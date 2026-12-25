@@ -1,72 +1,279 @@
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
-  gap: clamp(32px, 5vw, 80px);
-  align-items: start;
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px 48px;
 }
 
-.lead {
+.head p {
   max-width: 24rem;
-  margin-top: 20px;
 }
 
-.list {
+/* Bento: one tall tile on the left, four beside it. */
+.bento {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--line-strong);
+  grid-template-columns: minmax(0, 1.15fr) repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(250px, auto);
+  gap: 12px;
+  margin-top: clamp(40px, 5vw, 64px);
 }
 
-.fact {
-  padding: 24px 24px 28px 0;
-  border-bottom: 1px solid var(--line);
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 26px;
+  border-radius: 22px;
+  background: color-mix(in oklab, var(--ink) 3.5%, var(--surface));
 }
 
-.fact:nth-child(even) {
-  padding-left: 24px;
-  border-left: 1px solid var(--line);
+.tall {
+  grid-row: span 2;
 }
 
-.fact dd {
-  margin: 0;
+.top {
+  display: grid;
+  gap: 6px;
 }
 
-.fact dt {
-  font-size: 13px;
+.k {
+  font-size: 13.5px;
   color: var(--ink-3);
 }
 
-.fact .value {
-  margin-top: 6px;
+.v {
   font-family: var(--display);
-  font-size: 26px;
+  font-size: clamp(28px, 2.6vw, 36px);
   font-weight: 600;
   font-variation-settings: "wdth" 88;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
 }
 
-.fact .note {
-  margin-top: 8px;
+.note,
+.small {
   max-width: 22rem;
-  font-size: 15px;
+  margin: 4px 0 0;
+  font-size: 14.5px;
   line-height: 1.45;
   color: var(--ink-2);
 }
 
-@media (max-width: 900px) {
-  .grid {
-    grid-template-columns: 1fr;
+.small {
+  margin-top: auto;
+}
+
+/* --- Tall tile: a hundred changes, one signature ------------------------------------- */
+.batch {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  margin: auto 0;
+  padding: 8px 0;
+}
+
+.squares {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+  width: min(100%, 236px);
+}
+
+.squares i {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--free) 88%, var(--surface));
+}
+
+.signed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px 7px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--free);
+}
+
+/* --- Locked per entry -------------------------------------------------------------- */
+.entries {
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entries li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.entries small {
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.entries b {
+  font: 500 13px var(--mono);
+  white-space: nowrap;
+}
+
+.entries b::after {
+  content: " XLM";
+  color: var(--ink-3);
+}
+
+/* --- Read-only: the address box ------------------------------------------------------- */
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding: 5px 5px 5px 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font: 500 13.5px var(--mono);
+  color: var(--ink-2);
+}
+
+.field b {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--free);
+  color: #fff;
+  font: 600 13.5px var(--sans);
+}
+
+.field + .small {
+  margin-top: 0;
+}
+
+/* --- Never destroyed: a token left switched off --------------------------------------- */
+.choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.choice small {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.coin {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 13px;
+}
+
+.switch {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ink) 14%, transparent);
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.choice + .small {
+  margin-top: 0;
+}
+
+/* --- Nothing kept --------------------------------------------------------------------- */
+.zero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: auto 0 0;
+}
+
+.zero div {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.zero div + div {
+  padding-left: 16px;
+}
+
+.zero dt {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.zero dd {
+  margin: 2px 0 0;
+  font: 600 30px var(--display);
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.03em;
+  color: var(--free);
+}
+
+.zero + .small {
+  margin-top: 0;
+}
+
+@media (max-width: 1020px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tall {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+
+  .squares {
+    max-width: 260px;
   }
 }
 
-@media (max-width: 560px) {
-  .list {
+@media (max-width: 620px) {
+  .bento {
     grid-template-columns: 1fr;
+    grid-auto-rows: auto;
   }
 
-  .fact,
-  .fact:nth-child(even) {
-    padding: 20px 0 22px;
-    border-left: 0;
+  .tall {
+    grid-column: auto;
+  }
+
+  .tile {
+    padding: 22px;
   }
 }

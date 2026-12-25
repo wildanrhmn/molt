@@ -1,90 +1,128 @@
-/* The one dark panel. It re-points the landing tokens so shared type follows. */
+/* The one dark panel. */
 .night {
-  --surface: #0f1412;
   --ink: #eef1ec;
-  --ink-2: rgb(238 241 236 / 0.66);
-  --ink-3: rgb(238 241 236 / 0.42);
-  --line: rgb(238 241 236 / 0.12);
+  --ink-2: rgb(238 241 236 / 0.62);
+  --ink-3: rgb(238 241 236 / 0.4);
+  --line: rgb(238 241 236 / 0.1);
+  position: relative;
+  margin-top: var(--gutter);
+  border-radius: var(--panel-radius);
+  background: #0f1412;
+  color: var(--ink);
 }
 
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: end;
-  gap: 16px 48px;
+.inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(56px, 7vw, 96px) clamp(20px, 4vw, 56px) clamp(36px, 4vw, 52px);
 }
 
-.head p {
-  max-width: 22rem;
+/* The figure is the heading. */
+.title {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-variation-settings: "wdth" 88;
 }
 
-.figures {
+.big {
+  font-size: clamp(76px, 12vw, 176px);
+  line-height: 0.88;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.rest {
+  font-size: clamp(28px, 3.4vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: var(--ink-3);
+}
+
+/* Lit from above: white at the top, cobalt at the base, and a band of light that crosses once. */
+.glint {
+  padding-right: 0.05em;
+  background:
+    linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.9) 50%, transparent 60%) 130% 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, #ffffff 8%, #dbe2ff 45%, #6f89ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --- Three figures, each a grid of 100 dots ------------------------------------------- */
+.grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: clamp(48px, 7vw, 88px) 0 0;
-  border-top: 1px solid var(--line);
+  gap: clamp(24px, 4vw, 64px);
+  margin-top: clamp(48px, 6vw, 80px);
 }
 
-.figure {
-  display: flex;
-  flex-direction: column;
-  padding: 32px 32px 0 0;
-}
-
-.figure + .figure {
-  padding-left: 32px;
-  border-left: 1px solid var(--line);
-}
-
-.value {
-  order: -1;
+.fig {
   margin: 0;
-  font: 600 clamp(56px, 7vw, 104px) / 0.9 var(--display);
+}
+
+.dots {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 236px;
+}
+
+.dots i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(238 241 236 / 0.08);
+}
+
+figcaption {
+  display: grid;
+  gap: 6px;
+  margin-top: 24px;
+}
+
+.pct {
+  font: 600 clamp(44px, 4.4vw, 64px) / 0.95 var(--display);
   font-variation-settings: "wdth" 88;
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.value small {
-  font-size: 0.42em;
-  letter-spacing: -0.03em;
-  color: var(--ink-3);
 }
 
 .label {
-  max-width: 17rem;
-  margin-top: 20px;
-  font-size: 16px;
-  line-height: 1.45;
+  max-width: 19rem;
+  font-size: 15px;
+  line-height: 1.4;
   color: var(--ink-2);
-  text-wrap: pretty;
-}
-
-.label em {
-  font-style: normal;
-  color: var(--ink-3);
 }
 
 .foot {
   margin-top: clamp(40px, 5vw, 64px);
-  font-size: 13px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
   color: var(--ink-3);
 }
 
 @media (max-width: 820px) {
-  .figures {
+  .grid {
     grid-template-columns: 1fr;
+    gap: 48px;
   }
 
-  .figure,
-  .figure + .figure {
-    padding: 28px 0;
-    border-left: 0;
+  .fig {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
   }
 
-  .figure + .figure {
-    border-top: 1px solid var(--line);
+  .dots {
+    gap: 3px;
+  }
+
+  figcaption {
+    margin-top: 0;
   }
 }
