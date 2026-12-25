@@ -75,8 +75,20 @@ export async function classify(s: AccountState, look: Lookups): Promise<Plan> {
   const held: Held[] = [];
   const me = s.address;
 
-  const isSpam = (a: AnyAsset) => a !== "native" && look.flagged(a.issuer);
-  const waiting = groupClaims(s.incoming.filter((c) => c.sponsor !== me && !isSpam(c.asset) && claimableBy(c.claimants, me, look.now)));
+  // Only payments worth having: XLM, or a token that sells for something. Airdrop spam would
+  // cost a trustline each to claim, so it's counted and left where it is.
+  const ready = groupClaims(
+    s.incoming.filter(
+      (c) =>
+        c.sponsor !== me &&
+        !(c.asset !== "native" && look.flagged(c.asset.issuer)) &&
+        claimableBy(c.claimants, me, look.now),
+    ),
+  );
+  const worth = await pool(ready, 6, async (g) =>
+    g.asset === "native" ? true : ((await look.quote(g.asset, g.amount))?.xlm ?? 0n) >= DUST,
+  );
+  const waiting = ready.filter((_, i) => worth[i]);
   const waitingAssets = new Set(waiting.map((w) => assetKey(w.asset)));
 
   const issuers = [...new Set(s.trustlines.map((t) => t.asset.issuer).filter((i) => !look.flagged(i)))];
@@ -230,7 +242,8 @@ export async function classify(s: AccountState, look: Lookups): Promise<Plan> {
     });
   }
 
-  const spam = s.incoming.filter((c) => isSpam(c.asset)).length;
+  const claimed = new Set(waiting.flatMap((w) => w.ids));
+  const spam = s.incoming.filter((c) => c.sponsor !== me && !claimed.has(c.id)).length;
   return { items, held, spam };
 }
 

@@ -66,14 +66,15 @@ const A = {
 
 // The user trusts everything except USDX, which arrives as a claimable balance.
 await send(user, [A.SCAM, A.GHOST, A.NOBID, A.EMPTY, A.GOLD, A.KEEP].map((asset) => Operation.changeTrust({ asset })));
-await send(maker, [Operation.changeTrust({ asset: A.GOLD }), Operation.changeTrust({ asset: A.KEEP })]);
+await send(maker, [A.GOLD, A.KEEP, A.USDX].map((asset) => Operation.changeTrust({ asset })));
 await send(scam, [Operation.payment({ destination: user.publicKey(), asset: A.SCAM, amount: "1000" })]);
 await send(ghost, [Operation.payment({ destination: user.publicKey(), asset: A.GHOST, amount: "50" })]);
 await send(nobid, [Operation.payment({ destination: user.publicKey(), asset: A.NOBID, amount: "30" })]);
 await send(gold, [Operation.payment({ destination: user.publicKey(), asset: A.GOLD, amount: "10" })]);
 await send(ghost, [Operation.accountMerge({ destination: friend.publicKey() })]);
-// A market for GOLD and KEEP: the maker bids XLM for them.
+// A market for GOLD, KEEP and USDX: the maker bids XLM for them.
 await send(maker, [
+  Operation.manageBuyOffer({ selling: Asset.native(), buying: A.USDX, buyAmount: "100", price: "0.1" }),
   Operation.manageBuyOffer({ selling: Asset.native(), buying: A.GOLD, buyAmount: "100", price: "0.5" }),
   Operation.manageBuyOffer({ selling: Asset.native(), buying: A.KEEP, buyAmount: "100", price: "0.5" }),
 ]);

@@ -126,6 +126,7 @@ describe("classify", () => {
           cb("b", usd, 5_0000000n, addr(), [{ destination: me, predicate: { unconditional: true } }]),
           cb("c", { code: "SCAM", issuer: scam }, 1n, addr(), [{ destination: me, predicate: { unconditional: true } }]),
           cb("d", "native", 1n, addr(), [{ destination: me, predicate: after(NOW + 60) }]),
+          cb("g", { code: "AIRDROP", issuer: dead }, 9_000_0000000n, addr(), [{ destination: me, predicate: { unconditional: true } }]),
         ],
         sent: [
           cb("e", "native", 7_0000000n, me, [
@@ -141,16 +142,17 @@ describe("classify", () => {
     expect(claim).toMatchObject({ action: { ids: ["a", "b"], trust: true }, frees: -5_000_000n, gain: { amount: 15_0000000n } });
     const back = plan.items.find((i) => i.group === "expired")!;
     expect(back).toMatchObject({ frees: 10_000_000n, gain: { asset: "native", amount: 7_0000000n }, on: true });
-    expect(plan.spam).toBe(1);
+    expect(plan.items.some((i) => i.label === "AIRDROP")).toBe(false);
+    expect(plan.spam).toBe(3);
     expect(plan.held.map((h) => h.reason)).toEqual(["You sent it and it hasn't been claimed yet"]);
   });
 
   it("keeps a trustline that has a payment waiting", async () => {
-    const usd = { code: "USDX", issuer: dead };
+    const usd = { code: "USDX", issuer: real };
     const plan = await classify(
       account({
         trustlines: [line(usd)],
-        incoming: [cb("a", usd, 1n, addr(), [{ destination: me, predicate: { unconditional: true } }])],
+        incoming: [cb("a", usd, 1_0000000n, addr(), [{ destination: me, predicate: { unconditional: true } }])],
       }),
       look,
     );
