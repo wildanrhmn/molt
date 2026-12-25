@@ -39,7 +39,7 @@ export function Facts() {
 
         <div className={s.bento}>
           <article className={`${s.tile} ${s.tall}`} data-rise>
-            <Top k="Changes per signature" v="Up to 100" note="Even an account with 995 tokens took only 19 signatures." />
+            <Top k="Changes per signature" v="Up to 100" note="A real account with 995 tokens needs only 19 signatures." />
             <div className={s.batch} aria-hidden="true">
               <div className={s.squares}>
                 {Array.from({ length: 100 }, (_, i) => (
@@ -79,7 +79,7 @@ export function Facts() {
           </article>
 
           <article className={s.tile} data-rise>
-            <Top k="Tokens people still buy" v="Never destroyed" />
+            <Top k="Tokens worth something" v="Never destroyed" />
             <div className={s.choice} aria-hidden="true">
               <span className={s.coin}>A</span>
               <span>

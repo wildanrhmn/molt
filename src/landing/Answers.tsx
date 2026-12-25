@@ -13,7 +13,7 @@ const FREES = [
 ];
 
 const LEAVES = [
-  ["Tokens with buyers", "sold only if you choose to"],
+  ["Tokens worth something", "sold only if you choose to"],
   ["Tokens frozen by their issuer", "the network won't move them"],
   ["Pool shares", "withdraw in the app you joined with"],
   ["1 XLM", "every account must keep"],
