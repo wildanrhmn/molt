@@ -123,6 +123,13 @@ function Ready({ address, result, onRescan }: { address: string; result: ScanRes
         )}
       </section>
 
+      {result.capped && (
+        <p className={s.capped} role="note">
+          This account has more than 2,000 open orders or payments waiting. Molt read the first 2,000 of each. Free
+          these, then scan again to see the rest.
+        </p>
+      )}
+
       {clean ? (
         <section className={s.clean}>
           <h2>Nothing to free here.</h2>

@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="public/favicon.svg" width="72" height="72" alt="Molt" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mark-dark.svg" />
+    <img src="public/favicon.svg" width="72" height="72" alt="Molt" />
+  </picture>
 </p>
 
 <h1 align="center">Molt</h1>
@@ -153,8 +156,8 @@ token (`op_invalid_limit`).
   it. The app passes no fee.
 - **The scam list is a snapshot.** It's dated in [`public/flagged.txt`](public/flagged.txt) and refreshed
   with `npm run flagged`.
-- **Orders and claimable balances are read up to 2,000 each.** Past that, the scan sees only the
-  first 2,000 and doesn't warn yet. Tokens have no such limit.
+- **Orders and claimable balances are read up to 2,000 each.** Past that, the scan says so and works
+  on the first 2,000. Free those and scan again for the rest. Tokens have no such limit.
 
 ## Where to look in the code
 
@@ -212,7 +215,7 @@ npm run dev            # opens the app; paste any mainnet address
 Checks:
 
 ```bash
-npm test               # 31 unit tests: verdicts, batching, predicates, reclaim
+npm test               # 34 unit tests: verdicts, batching, paging, predicates, reclaim
 npm run lint
 npm run build
 npm run e2e:testnet    # builds a cluttered testnet account and cleans it (about 1 min)

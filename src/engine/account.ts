@@ -137,7 +137,14 @@ async function pages<T>(first: string, cap: number, signal?: AbortSignal): Promi
     records.push(...page._embedded.records);
     url = page._embedded.records.length === 200 ? page._links.next?.href : undefined;
   }
-  return { records: records.slice(0, cap), capped: records.length >= cap && !!url };
+  // Horizon always links a next page, so a full last page needs one look ahead to know if more exist.
+  let capped = records.length > cap;
+  if (!capped && records.length === cap && url) {
+    const next = new URL(url);
+    next.searchParams.set("limit", "1");
+    capped = (await getJson<{ _embedded: { records: T[] } }>(next.toString(), signal))._embedded.records.length > 0;
+  }
+  return { records: records.slice(0, cap), capped };
 }
 
 export interface Loaded {

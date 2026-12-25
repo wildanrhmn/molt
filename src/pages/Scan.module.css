@@ -177,6 +177,15 @@
   color: var(--ink);
 }
 
+.capped {
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--ink) 4%, transparent);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
 .source {
   margin-top: 16px;
   color: var(--ink-3);
