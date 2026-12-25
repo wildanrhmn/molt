@@ -149,14 +149,8 @@ function Result({ address }: { address: string }) {
             </div>
           ) : (
             <>
-              <h2 className={s.reading}>
-                {status.phase === "reading"
-                  ? "Reading the account"
-                  : `Checking what each token is worth · ${status.done} of ${status.total}`}
-              </h2>
-              <div className={s.bar}>
-                <i style={{ width: status.phase === "checking" && status.total ? `${(status.done / status.total) * 100}%` : "4%" }} />
-              </div>
+              <h2 className={s.reading}>Reading the account</h2>
+              <div className={s.bar} data-wait />
             </>
           )}
         </section>
@@ -169,21 +163,25 @@ function Ready({ address, result, onRescan }: { address: string; result: ScanRes
   const { state, plan } = result;
   const net = useNet();
   const { status, connect, free } = useFree(net, address);
-  const [on, setOn] = useState(() => new Set(plan.items.filter((i) => i.on).map((i) => i.id)));
+  // Choices the user made; everything else follows the item's default, including items still arriving.
+  const [picked, setPicked] = useState<Map<string, boolean>>(() => new Map());
+  const on = useMemo(() => new Set(plan.items.filter((i) => picked.get(i.id) ?? i.on).map((i) => i.id)), [plan, picked]);
+  const [checking] = useState(result.pending);
   const t = useMemo(() => totals(state, plan, on), [state, plan, on]);
   const grid = useMemo(() => cells(state, plan, on), [state, plan, on]);
   const signatures = useMemo(() => batches(t.chosen, address).length, [t.chosen, address]);
   const after = t.spendable + t.frees + t.gains;
 
   function change(ids: string[], value: boolean) {
-    setOn((prev) => {
-      const next = new Set(prev);
-      ids.forEach((id) => (value ? next.add(id) : next.delete(id)));
+    setPicked((prev) => {
+      const next = new Map(prev);
+      ids.forEach((id) => next.set(id, value));
       return next;
     });
   }
 
-  const clean = plan.items.length === 0;
+  const pending = result.pending;
+  const clean = pending === 0 && plan.items.length === 0;
 
   if (status.phase === "done") {
     return <Receipt net={net} before={state} after={status.after} hashes={status.hashes} onRescan={onRescan} />;
@@ -213,6 +211,14 @@ function Ready({ address, result, onRescan }: { address: string; result: ScanRes
         </dl>
         <ReserveGrid cells={grid} />
         <GridLegend />
+        {pending > 0 && (
+          <div className={s.checking}>
+            <span>Checking {plural(pending, "more token")} for buyers</span>
+            <div className={s.bar}>
+              <i style={{ width: `${Math.max(4, (1 - pending / Math.max(checking, pending)) * 100)}%` }} />
+            </div>
+          </div>
+        )}
       </section>
 
       {clean ? (
@@ -250,7 +256,7 @@ function Ready({ address, result, onRescan }: { address: string; result: ScanRes
       )}
 
       {!clean && (
-        <Dock totals={t} signatures={signatures} status={status} onConnect={connect} onFree={free} onRescan={onRescan} />
+        <Dock totals={t} signatures={signatures} pending={pending} status={status} onConnect={connect} onFree={free} onRescan={onRescan} />
       )}
     </>
   );

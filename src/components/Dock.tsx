@@ -10,13 +10,15 @@ import s from "./Dock.module.css";
 interface Props {
   totals: Totals;
   signatures: number;
+  /** Tokens still being checked; nothing can be signed until they're done. */
+  pending: number;
   status: FreeStatus;
   onConnect: () => void;
   onFree: (signer: Signer, items: Item[]) => void;
   onRescan: () => void;
 }
 
-export function Dock({ totals: t, signatures, status, onConnect, onFree, onRescan }: Props) {
+export function Dock({ totals: t, signatures, pending, status, onConnect, onFree, onRescan }: Props) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const none = t.chosen.length === 0;
@@ -35,7 +37,10 @@ export function Dock({ totals: t, signatures, status, onConnect, onFree, onResca
     </Pill>
   );
 
-  switch (status.phase) {
+  if (pending > 0 && (status.phase === "idle" || status.phase === "ready")) {
+    title = `${headline} so far`;
+    action = <Pill busy>Checking {pending}</Pill>;
+  } else switch (status.phase) {
     case "connecting":
       action = <Pill busy>Connecting</Pill>;
       break;

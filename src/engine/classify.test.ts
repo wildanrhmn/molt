@@ -54,6 +54,14 @@ const look: Lookups = {
     if (a.code === "DUST") return { xlm: 10n, path: [] };
     return null;
   },
+  reach: async (assets) => {
+    const out = new Map<string, bigint>();
+    for (const a of assets) {
+      if (a.issuer === real) out.set(`${a.code}:${a.issuer}`, 1n);
+      if (a.code === "DUST") out.set(`${a.code}:${a.issuer}`, 10_000_0000000n);
+    }
+    return out;
+  },
   now: NOW,
 };
 
@@ -158,6 +166,25 @@ describe("classify", () => {
     );
     expect(plan.items.map((i) => i.group)).toEqual(["waiting"]);
     expect(plan.items[0].action).toMatchObject({ trust: false });
+  });
+});
+
+describe("progress", () => {
+  it("reports flagged tokens before any lookup finishes", async () => {
+    const seen: [number, number][] = [];
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const slow: Lookups = { ...look, reach: async (a) => (await gate, look.reach(a)) };
+    const done = classify(
+      account({ trustlines: [line({ code: "SCAM", issuer: scam }), line({ code: "NOBID", issuer: dead }, 1n)] }),
+      slow,
+      (p, pending) => seen.push([p.items.length, pending]),
+    );
+    await new Promise((r) => setTimeout(r, 0));
+    expect(seen.at(-1)).toEqual([1, 1]);
+    release();
+    await done;
+    expect(seen.at(-1)).toEqual([2, 0]);
   });
 });
 

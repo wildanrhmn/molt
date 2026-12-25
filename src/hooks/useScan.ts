@@ -2,48 +2,61 @@ import { useEffect, useState } from "react";
 import { AccountMissing, type Loaded, loadAccount } from "../engine/account.ts";
 import { type Plan, classify } from "../engine/classify.ts";
 import { loadFlagged } from "../engine/flagged.ts";
-import { accountExists, sellQuote } from "../engine/market.ts";
+import { accountExists, reach, sellQuote } from "../engine/market.ts";
 import type { Network } from "../engine/network.ts";
 
 export interface ScanResult extends Loaded {
   plan: Plan;
+  /** Tokens still being checked; 0 once the scan is complete. */
+  pending: number;
   flaggedAsOf: string;
   at: number;
 }
 
 export type ScanStatus =
   | { phase: "reading" }
-  | { phase: "checking"; done: number; total: number }
   | { phase: "ready"; result: ScanResult }
   | { phase: "error"; message: string };
 
 export function useScan(net: Network, address: string, attempt = 0) {
-  const [status, setStatus] = useState<ScanStatus>({ phase: "reading" });
+  const scan = `${net.name}:${address}:${attempt}`;
+  const [stored, setStored] = useState<{ scan: string; status: ScanStatus } | null>(null);
 
   useEffect(() => {
-    let live = true;
-    const set = (s: ScanStatus) => live && setStatus(s);
-    set({ phase: "reading" });
-
-    (async () => {
-      const [loaded, flagged] = await Promise.all([loadAccount(net, address), loadFlagged()]);
-      const lines = loaded.state.trustlines.filter((t) => !flagged.accounts.has(t.asset.issuer));
-      const total = new Set(lines.map((t) => t.asset.issuer)).size + lines.length + loaded.state.incoming.length;
-      let done = 0;
-      const tick = <T,>(p: Promise<T>) =>
-        p.finally(() => set({ phase: "checking", done: Math.min(++done, total), total }));
-      set({ phase: "checking", done, total });
-
-      const plan = await classify(loaded.state, {
-        flagged: (i) => flagged.accounts.has(i),
-        issuerExists: (i) => tick(accountExists(net, i)),
-        quote: (a, n) => tick(sellQuote(net, a, n)),
-        now: Math.floor(Date.now() / 1000),
+    const setStatus = (status: ScanStatus) => setStored({ scan, status });
+    const abort = new AbortController();
+    const { signal } = abort;
+    const at = Date.now();
+    let frame = 0;
+    let latest: ScanResult | null = null;
+    // Hundreds of tokens can report within a second; render at most once a frame.
+    const show = (r: ScanResult) => {
+      latest = r;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (!signal.aborted && latest) setStatus({ phase: "ready", result: latest });
       });
-      set({ phase: "ready", result: { ...loaded, plan, flaggedAsOf: flagged.asOf, at: Date.now() } });
+    };
+    (async () => {
+      const [loaded, flagged] = await Promise.all([loadAccount(net, address, 2000, signal), loadFlagged()]);
+      const base = { ...loaded, flaggedAsOf: flagged.asOf, at };
+      const plan = await classify(
+        loaded.state,
+        {
+          flagged: (i) => flagged.accounts.has(i),
+          issuerExists: (i) => accountExists(net, i, signal),
+          quote: (a, n) => sellQuote(net, a, n, signal),
+          reach: (assets) => reach(net, assets, undefined, signal),
+          now: Math.floor(Date.now() / 1000),
+        },
+        (partial, pending) => show({ ...base, plan: partial, pending: Math.max(pending, 1) }),
+      );
+      show({ ...base, plan, pending: 0 });
     })().catch((e: unknown) => {
+      if (signal.aborted) return;
       console.error(e);
-      set({
+      setStatus({
         phase: "error",
         message:
           e instanceof AccountMissing
@@ -53,9 +66,10 @@ export function useScan(net: Network, address: string, attempt = 0) {
     });
 
     return () => {
-      live = false;
+      abort.abort();
+      cancelAnimationFrame(frame);
     };
-  }, [net, address, attempt]);
+  }, [net, address, attempt, scan]);
 
-  return status;
+  return stored?.scan === scan ? stored.status : ({ phase: "reading" } as const);
 }

@@ -5,7 +5,7 @@ import { loadAccount } from "../src/engine/account.ts";
 import { batches, transactions } from "../src/engine/build.ts";
 import { classify } from "../src/engine/classify.ts";
 import { buildDemo } from "../src/engine/demo.ts";
-import { accountExists, sellQuote } from "../src/engine/market.ts";
+import { accountExists, reach, sellQuote } from "../src/engine/market.ts";
 import { NETWORKS } from "../src/engine/network.ts";
 import { fromStroops, minimumBalance } from "../src/engine/types.ts";
 
@@ -38,6 +38,7 @@ const plan = await classify(before, {
   flagged: (i) => i === scam,
   issuerExists: (i) => accountExists(net, i),
   quote: (a, amount) => sellQuote(net, a, amount),
+  reach: (assets) => reach(net, assets),
   now: Math.floor(Date.now() / 1000),
 });
 for (const i of plan.items) console.log(`  ${i.on ? "[x]" : "[ ]"} ${i.group.padEnd(7)} ${i.label.padEnd(12)} ${fromStroops(i.frees).padStart(11)}  ${i.reason}`);

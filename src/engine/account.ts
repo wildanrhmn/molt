@@ -121,19 +121,19 @@ export function parseAccount(
   };
 }
 
-async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+  const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`Horizon ${res.status} for ${new URL(url).pathname}`);
   return res.json() as Promise<T>;
 }
 
 /** Follows Horizon's paging until the records run out or `cap` is reached. */
-async function pages<T>(first: string, cap: number): Promise<{ records: T[]; capped: boolean }> {
+async function pages<T>(first: string, cap: number, signal?: AbortSignal): Promise<{ records: T[]; capped: boolean }> {
   const records: T[] = [];
   let url: string | undefined = first;
   while (url && records.length < cap) {
     const page: { _embedded: { records: T[] }; _links: { next?: { href: string } } } =
-      await getJson(url);
+      await getJson(url, signal);
     records.push(...page._embedded.records);
     url = page._embedded.records.length === 200 ? page._links.next?.href : undefined;
   }
@@ -146,16 +146,16 @@ export interface Loaded {
   capped: boolean;
 }
 
-export async function loadAccount(net: Network, address: string, cap = 2000): Promise<Loaded> {
-  const res = await fetch(`${net.horizon}/accounts/${address}`);
+export async function loadAccount(net: Network, address: string, cap = 2000, signal?: AbortSignal): Promise<Loaded> {
+  const res = await fetch(`${net.horizon}/accounts/${address}`, { signal });
   if (res.status === 404) throw new AccountMissing(address);
   if (!res.ok) throw new Error(`Horizon ${res.status} reading ${address}`);
   const account = (await res.json()) as HAccount;
   const q = `limit=200&order=asc`;
   const [offers, incoming, sent] = await Promise.all([
-    pages<HOffer>(`${net.horizon}/offers?seller=${address}&${q}`, cap),
-    pages<HClaimable>(`${net.horizon}/claimable_balances?claimant=${address}&${q}`, cap),
-    pages<HClaimable>(`${net.horizon}/claimable_balances?sponsor=${address}&${q}`, cap),
+    pages<HOffer>(`${net.horizon}/offers?seller=${address}&${q}`, cap, signal),
+    pages<HClaimable>(`${net.horizon}/claimable_balances?claimant=${address}&${q}`, cap, signal),
+    pages<HClaimable>(`${net.horizon}/claimable_balances?sponsor=${address}&${q}`, cap, signal),
   ]);
   return {
     state: parseAccount(account, {

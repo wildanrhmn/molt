@@ -1,5 +1,5 @@
 import type { Quote } from "./market.ts";
-import { pool } from "./market.ts";
+import { REACH_BATCH, pool } from "./market.ts";
 import { claimableBy } from "./predicate.ts";
 import {
   type AccountState,
@@ -47,10 +47,18 @@ export interface Held {
   locked: bigint;
 }
 
+type Verdict =
+  | { kind: "junk"; reason: string }
+  | { kind: "valued"; quote: Quote }
+  | { kind: "tradable" }
+  | { kind: "dead" };
+
 export interface Lookups {
   flagged: (issuer: string) => boolean;
   issuerExists: (issuer: string) => Promise<boolean>;
   quote: (asset: AssetRef, amount: bigint) => Promise<Quote | null>;
+  /** For a batch of assets, how much of each buys 0.01 XLM; missing means no market. */
+  reach: (assets: AssetRef[]) => Promise<Map<string, bigint>>;
   /** Unix seconds. */
   now: number;
 }
@@ -70,31 +78,23 @@ const touches = (o: Offer, a: AssetRef) =>
 
 const assetLabel = (a: AnyAsset) => (a === "native" ? "XLM" : a.code);
 
-export async function classify(s: AccountState, look: Lookups): Promise<Plan> {
+const GROUP_ORDER: Group[] = ["junk", "empty", "expired", "waiting", "valued", "orders", "data"];
+const byGroupThenLabel = (a: Item, b: Item) =>
+  GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.label.localeCompare(b.label);
+
+/**
+ * Sorts what the account holds into items. Trustlines to flagged issuers need no lookups, so they
+ * land at once; the rest arrive as their prices come in, each reported through `progress`.
+ */
+export async function classify(
+  s: AccountState,
+  look: Lookups,
+  progress?: (partial: Plan, pending: number) => void,
+): Promise<Plan> {
   const items: Item[] = [];
   const held: Held[] = [];
   const me = s.address;
-
-  // Only payments worth having: XLM, or a token that sells for something. Airdrop spam would
-  // cost a trustline each to claim, so it's counted and left where it is.
-  const ready = groupClaims(
-    s.incoming.filter(
-      (c) =>
-        c.sponsor !== me &&
-        !(c.asset !== "native" && look.flagged(c.asset.issuer)) &&
-        claimableBy(c.claimants, me, look.now),
-    ),
-  );
-  const worth = await pool(ready, 6, async (g) =>
-    g.asset === "native" ? true : ((await look.quote(g.asset, g.amount))?.xlm ?? 0n) >= DUST,
-  );
-  const waiting = ready.filter((_, i) => worth[i]);
-  const waitingAssets = new Set(waiting.map((w) => assetKey(w.asset)));
-
-  const issuers = [...new Set(s.trustlines.map((t) => t.asset.issuer).filter((i) => !look.flagged(i)))];
-  const exists = new Map(
-    await pool(issuers, 6, async (i) => [i, await look.issuerExists(i)] as const),
-  );
+  const report = (pending: number) => progress?.({ items: items.toSorted(byGroupThenLabel), held: [...held], spam: 0 }, pending);
 
   const offersTaken = new Set<string>();
   const cancelsFor = (a: AssetRef) => {
@@ -104,30 +104,9 @@ export async function classify(s: AccountState, look: Lookups): Promise<Plan> {
   };
   const offerReserve = (list: Offer[]) => list.reduce((n, o) => n + own(me, o.sponsor), 0n);
 
-  const lines = await pool(s.trustlines, 6, async (t) => ({ t, verdict: await judge(t) }));
-
-  async function judge(t: Trustline) {
-    if (look.flagged(t.asset.issuer)) return { kind: "junk" as const, reason: "Flagged as a scam issuer" };
-    if (!exists.get(t.asset.issuer)) return { kind: "junk" as const, reason: "Its issuer closed their account" };
-    const probe = t.balance > 0n ? t.balance : 10_000_000n;
-    const quote = await look.quote(t.asset, probe);
-    if (t.balance === 0n) return quote ? { kind: "tradable" as const } : { kind: "dead" as const };
-    if (!quote) return { kind: "junk" as const, reason: "Nobody buys it" };
-    if (quote.xlm < DUST) return { kind: "junk" as const, reason: "Worth under 0.01 XLM" };
-    return { kind: "valued" as const, quote };
-  }
-
-  for (const { t, verdict } of lines) {
-    const key = assetKey(t.asset);
-    if (t.balance > 0n && !t.authorized) {
-      held.push({ label: t.asset.code, reason: "Frozen by its issuer, so it can't be removed", locked: own(me, t.sponsor) });
-      continue;
-    }
-    if (waitingAssets.has(key)) continue;
+  const pushLine = (t: Trustline, verdict: Verdict) => {
     const cancels = cancelsFor(t.asset);
-    const frees = own(me, t.sponsor) + offerReserve(cancels);
-    const base = { id: `line:${key}`, label: t.asset.code, frees };
-
+    const base = { id: `line:${assetKey(t.asset)}`, label: t.asset.code, frees: own(me, t.sponsor) + offerReserve(cancels) };
     if (t.balance === 0n) {
       const removable = verdict.kind !== "tradable";
       items.push({
@@ -168,7 +147,71 @@ export async function classify(s: AccountState, look: Lookups): Promise<Plan> {
         on: true,
       });
     }
+  };
+
+  const open: Trustline[] = [];
+  for (const t of s.trustlines) {
+    if (t.balance > 0n && !t.authorized) {
+      held.push({ label: t.asset.code, reason: "Frozen by its issuer, so it can't be removed", locked: own(me, t.sponsor) });
+    } else if (look.flagged(t.asset.issuer)) {
+      pushLine(t, { kind: "junk", reason: "Flagged as a scam issuer" });
+    } else {
+      open.push(t);
+    }
   }
+  report(open.length);
+
+  // Only payments worth having: XLM, or a token that sells for something. Airdrop spam would
+  // cost a trustline each to claim, so it's counted and left where it is.
+  const ready = groupClaims(
+    s.incoming.filter(
+      (c) =>
+        c.sponsor !== me &&
+        !(c.asset !== "native" && look.flagged(c.asset.issuer)) &&
+        claimableBy(c.claimants, me, look.now),
+    ),
+  );
+  const worth = await pool(ready, 6, async (g) =>
+    g.asset === "native" ? true : ((await look.quote(g.asset, g.amount))?.xlm ?? 0n) >= DUST,
+  );
+  const waiting = ready.filter((_, i) => worth[i]);
+  const waitingAssets = new Set(waiting.map((w) => assetKey(w.asset)));
+
+  // Whether an issuer still exists only changes the wording for junk, so it's asked last and once.
+  const exists = new Map<string, Promise<boolean>>();
+  const issuerExists = (i: string) => {
+    if (!exists.has(i)) exists.set(i, look.issuerExists(i));
+    return exists.get(i)!;
+  };
+  const gone = { kind: "junk" as const, reason: "Its issuer closed their account" };
+
+  async function judge(t: Trustline, need: bigint | undefined): Promise<Verdict> {
+    if (t.balance === 0n) {
+      if (need !== undefined) return { kind: "tradable" };
+      return (await issuerExists(t.asset.issuer)) ? { kind: "dead" } : gone;
+    }
+    if (need !== undefined && need <= t.balance) {
+      const quote = await look.quote(t.asset, t.balance);
+      if (quote && quote.xlm >= DUST) return { kind: "valued", quote };
+    }
+    if (!(await issuerExists(t.asset.issuer))) return gone;
+    return { kind: "junk", reason: need !== undefined ? "Worth under 0.01 XLM" : "Nobody buys it" };
+  }
+
+  const todo = open.filter((t) => !waitingAssets.has(assetKey(t.asset)));
+  const chunks: Trustline[][] = [];
+  for (let i = 0; i < todo.length; i += REACH_BATCH) chunks.push(todo.slice(i, i + REACH_BATCH));
+  let left = todo.length;
+  report(left);
+  await pool(chunks, 6, async (chunk) => {
+    const needs = await look.reach(chunk.map((t) => t.asset));
+    await Promise.all(
+      chunk.map(async (t) => {
+        pushLine(t, await judge(t, needs.get(assetKey(t.asset))));
+        report(--left);
+      }),
+    );
+  });
 
   for (const w of waiting) {
     const trust = w.asset !== "native" && !s.trustlines.some((t) => assetKey(t.asset) === assetKey(w.asset));
@@ -244,7 +287,7 @@ export async function classify(s: AccountState, look: Lookups): Promise<Plan> {
 
   const claimed = new Set(waiting.flatMap((w) => w.ids));
   const spam = s.incoming.filter((c) => c.sponsor !== me && !claimed.has(c.id)).length;
-  return { items, held, spam };
+  return { items: items.toSorted(byGroupThenLabel), held, spam };
 }
 
 interface ClaimGroup {
