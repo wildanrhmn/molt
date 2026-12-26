@@ -19,8 +19,8 @@
 </p>
 
 <p align="center">
-  <a href="https://molt-mauve.vercel.app">Live app</a> ·
-  <a href="https://molt-mauve.vercel.app/demo">Try it on a test account</a> ·
+  <a href="https://molt-xlm.vercel.app">Live app</a> ·
+  <a href="https://molt-xlm.vercel.app/demo">Try it on a test account</a> ·
   <a href="docs/testnet-runs.md">Testnet run log</a> ·
   <a href="docs/numbers.md">The numbers</a> ·
   <a href="#how-to-run">How to run</a>
@@ -205,7 +205,7 @@ flowchart TB
 
 Node 22.18 or newer. Nothing else: no keys, no environment variables, no backend.
 
-It's also live at [molt-mauve.vercel.app](https://molt-mauve.vercel.app). To run it yourself:
+It's also live at [molt-xlm.vercel.app](https://molt-xlm.vercel.app). To run it yourself:
 
 ```bash
 npm ci
