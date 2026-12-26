@@ -5,7 +5,7 @@ import { Nav } from "../components/Nav.tsx";
 import { GridLegend, ReserveGrid } from "../components/ReserveGrid.tsx";
 import { Dock } from "../components/Dock.tsx";
 import { Receipt } from "../components/Receipt.tsx";
-import { Review } from "../components/Review.tsx";
+import { LeftAlone, Review } from "../components/Review.tsx";
 import { batches } from "../engine/build.ts";
 import { type ScanResult, useScan } from "../hooks/useScan.ts";
 import { useFree } from "../hooks/useFree.ts";
@@ -198,32 +198,11 @@ function Ready({ address, result, onRescan }: { address: string; result: ScanRes
         </section>
       ) : (
         <fieldset className={s.review} disabled={locked}>
-          <Review items={plan.items} on={on} onChange={change} />
+          <Review net={net} items={plan.items} on={on} onChange={change} />
         </fieldset>
       )}
 
-      {(plan.held.length > 0 || plan.spam > 0) && (
-        <section className={s.notes}>
-          <h3>Left alone</h3>
-          <ul>
-            {plan.held.map((h) => (
-              <li key={h.label + h.reason}>
-                <b>{h.label}</b> {h.reason}. Holds {xlm(h.locked)} XLM.
-              </li>
-            ))}
-            {plan.spam > 0 && (
-              <li>
-                <b>{plural(plan.spam, "unclaimed payment")}</b> of worthless tokens sent to this account. They cost it
-                nothing, and claiming them would.
-              </li>
-            )}
-          </ul>
-          <p className={s.source}>
-            Scam issuers come from the Stellar Expert directory as of {result.flaggedAsOf}. Prices come from the Stellar
-            DEX and AMMs at the time of the scan.
-          </p>
-        </section>
-      )}
+      {(plan.held.length > 0 || plan.spam > 0) && <LeftAlone held={plan.held} spam={plan.spam} flaggedAsOf={result.flaggedAsOf} />}
 
       {!clean && (
         <Dock totals={t} signatures={signatures} pending={pending} status={status} onConnect={connect} onFree={free} onRescan={onRescan} />
