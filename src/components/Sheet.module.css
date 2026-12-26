@@ -1,0 +1,88 @@
+.sheet {
+  position: fixed;
+  inset: 12px 12px 12px auto;
+  width: min(680px, calc(100% - 24px));
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--panel-radius);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    0 30px 80px rgb(15 20 18 / 0.22),
+    0 4px 12px rgb(15 20 18 / 0.08);
+  overflow: hidden;
+}
+
+.sheet[open] {
+  animation: slide 0.55s var(--ease-quint);
+}
+
+.sheet::backdrop {
+  background: rgb(15 20 18 / 0.28);
+  animation: fade 0.4s ease;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.inner {
+  display: grid;
+  gap: 12px;
+  height: 100%;
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px 4px 20px;
+}
+
+.head h2 {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 600;
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.035em;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: color-mix(in oklab, var(--ink) 6%, var(--surface));
+}
+
+@media (max-width: 640px) {
+  .sheet {
+    inset: 8px;
+    width: auto;
+  }
+}

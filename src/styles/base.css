@@ -69,3 +69,26 @@ code,
     transition: none !important;
   }
 }
+
+/* Moving from page to page: shared elements glide, everything else cross-fades. */
+::view-transition-group(*) {
+  animation-duration: 0.75s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.4s;
+}
+
+/* The words inside a moving panel shouldn't stretch with it. */
+::view-transition-old(board),
+::view-transition-new(board),
+::view-transition-old(figure),
+::view-transition-new(figure),
+::view-transition-old(address),
+::view-transition-new(address) {
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+}

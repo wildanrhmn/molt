@@ -3,21 +3,29 @@ import { type AccountState, BASE_RESERVE, minimumBalance } from "../engine/types
 
 export type Cell = "base" | "free" | "keep" | "held";
 
+export interface Square {
+  cell: Cell;
+  /** The item this square belongs to, if Molt can remove it. */
+  item?: Item;
+  label: string;
+  reason: string;
+}
+
 /**
- * The account's reserve as cells of 0.5 XLM: two base reserves every account keeps, then one per
- * entry. Cells an item would free are "free" while it's chosen.
+ * The account's reserve as squares of 0.5 XLM, in the order the review lists them: two base reserves
+ * every account keeps, one per square each item would free, then what Molt leaves alone.
  */
-export function cells(state: AccountState, plan: Plan, on: Set<string>): Cell[] {
+export function squares(state: AccountState, plan: Plan, on: Set<string>): Square[] {
   const total = Number(minimumBalance(state) / BASE_RESERVE);
-  const out: Cell[] = ["base", "base"];
-  const push = (kind: Cell, n: number) => {
-    for (let i = 0; i < n && out.length < total; i++) out.push(kind);
+  const base = { cell: "base" as const, label: "Base reserve", reason: "Part of the 1 XLM every account keeps" };
+  const out: Square[] = [base, base];
+  const push = (sq: Square, n: number) => {
+    for (let i = 0; i < n && out.length < total; i++) out.push(sq);
   };
-  const freeing = plan.items.filter((i) => i.frees > 0n);
-  push("free", freeing.filter((i) => on.has(i.id)).reduce((n, i) => n + Number(i.frees / BASE_RESERVE), 0));
-  push("keep", freeing.filter((i) => !on.has(i.id)).reduce((n, i) => n + Number(i.frees / BASE_RESERVE), 0));
-  push("held", plan.held.reduce((n, h) => n + Number(h.locked / BASE_RESERVE), 0));
-  push("keep", total - out.length);
+  for (const item of plan.items)
+    if (item.frees > 0n) push({ cell: on.has(item.id) ? "free" : "keep", item, label: item.label, reason: item.reason }, Number(item.frees / BASE_RESERVE));
+  for (const h of plan.held) push({ cell: "held", label: h.label, reason: h.reason }, Number(h.locked / BASE_RESERVE));
+  push({ cell: "keep", label: "In use", reason: "An entry Molt leaves as it is" }, total - out.length);
   return out;
 }
 

@@ -17,11 +17,14 @@
   box-sizing: border-box;
   width: 100%;
   max-width: none;
-  grid-template-columns: 1fr auto;
   padding: 0 calc(var(--gutter) + 12px);
 }
 
-.nav[data-wide] .end {
+.nav[data-wide]:not([data-center]) {
+  grid-template-columns: 1fr auto;
+}
+
+.nav[data-wide]:not([data-center]) .end {
   grid-column: 2;
 }
 

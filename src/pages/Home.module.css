@@ -224,7 +224,13 @@
 }
 
 /* --- Right: a real account, square by square ------------------------------ */
+/* Shared with the scan page, so the account glides across when you scan. */
+.addr {
+  view-transition-name: address;
+}
+
 .side {
+  view-transition-name: board;
   display: flex;
   border-left: 1px solid var(--line);
   background: color-mix(in oklab, var(--ink) 1.6%, var(--surface));
@@ -259,6 +265,7 @@
 }
 
 .big {
+  view-transition-name: figure;
   margin-top: 2px;
   font-family: var(--display);
   font-size: clamp(72px, 8vw, 124px);

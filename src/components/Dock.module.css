@@ -5,14 +5,19 @@
   z-index: 10;
   display: flex;
   align-items: center;
-  gap: 24px;
-  width: min(720px, calc(100% - 2 * var(--gutter)));
+  gap: 20px;
+  width: min(760px, calc(100% - 2 * var(--gutter)));
+  box-sizing: border-box;
   padding: 10px 10px 10px 26px;
   border-radius: 999px;
   background: var(--ink);
   color: #fff;
+  box-shadow:
+    0 20px 50px rgb(15 20 18 / 0.22),
+    0 2px 8px rgb(15 20 18 / 0.12);
   transform: translateX(-50%);
   animation: dock 0.8s 0.4s var(--ease-quint) both;
+  transition: border-radius 0.4s var(--ease-quint);
 }
 
 @keyframes dock {
@@ -29,38 +34,220 @@
 }
 
 .text b {
-  font-size: 18px;
+  font-family: var(--display);
+  font-size: 20px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
 }
 
-.text span {
-  font-size: 13px;
-  color: rgb(255 255 255 / 0.6);
+.text > span {
   overflow: hidden;
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.64);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.dock button:disabled {
-  background: rgb(255 255 255 / 0.1);
-  color: rgb(255 255 255 / 0.4);
+/* One segment per transaction: filled once it's on the network. */
+.segs {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.dock[data-state="failed"] .text span {
+.segs li {
+  width: 22px;
+  height: 22px;
+  border-radius: 28%;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.28);
+  transition:
+    background-color 0.4s var(--ease-quint),
+    box-shadow 0.4s;
+}
+
+.segs li[data-seg="done"] {
+  background: var(--free);
+  box-shadow: none;
+}
+
+.segs li[data-seg="now"] {
+  box-shadow: inset 0 0 0 1.5px #8fa4ff;
+  animation: now 1.2s ease-in-out infinite;
+}
+
+@keyframes now {
+  50% {
+    background: rgb(143 164 255 / 0.35);
+  }
+}
+
+.segs li[data-seg="failed"] {
+  box-shadow: inset 0 0 0 1.5px #ff8a7a;
+}
+
+.quiet {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 13px var(--sans);
+  color: #8fa4ff;
+  cursor: pointer;
+}
+
+.quiet:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.sent a {
+  color: #8fa4ff;
+  text-decoration: none;
+}
+
+.sent a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dock button:disabled {
+  background: rgb(255 255 255 / 0.1);
+  color: rgb(255 255 255 / 0.45);
+}
+
+/* States with more to say open into a card. */
+.dock[data-state="failed"],
+.dock[data-state="mismatch"] {
+  align-items: flex-end;
+  padding: 20px 14px 14px 26px;
+  border-radius: 28px;
+}
+
+.dock[data-state="failed"] .text > span,
+.dock[data-state="mismatch"] .text > span {
   white-space: normal;
 }
 
 @media (max-width: 640px) {
   .dock {
     bottom: 12px;
+    flex-wrap: wrap;
     gap: 12px;
-    padding-left: 20px;
+    padding: 12px 12px 12px 20px;
     border-radius: 28px;
   }
 
-  .dock button {
+  .text {
+    flex-basis: calc(100% - 140px);
+  }
+
+  .dock:not([data-rail]) .segs {
+    display: none;
+  }
+
+  .dock > button {
     padding: 0 18px;
   }
+
+  .dock[data-state="failed"],
+  .dock[data-state="mismatch"] {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segs li[data-seg="now"] {
+    animation: none;
+    background: rgb(143 164 255 / 0.35);
+  }
+}
+
+/* In the side column: light, stacked, the button full width. */
+.dock[data-rail] {
+  position: static;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px 12px;
+  width: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  box-shadow: none;
+  transform: none;
+  animation: none;
+}
+
+.dock[data-rail] .text b {
+  font-size: 19px;
+}
+
+.dock[data-rail] .text > span {
+  color: var(--ink-2);
+  white-space: normal;
+}
+
+.dock[data-rail] .segs {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 176px;
+}
+
+.dock[data-rail] .segs li {
+  width: 18px;
+  height: 18px;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ink) 24%, transparent);
+}
+
+.dock[data-rail] .segs li[data-seg="done"] {
+  box-shadow: none;
+}
+
+.dock[data-rail] .segs li[data-seg="now"] {
+  box-shadow: inset 0 0 0 1.5px var(--free);
+}
+
+.dock[data-rail] .segs li[data-seg="failed"] {
+  box-shadow: inset 0 0 0 1.5px var(--scam);
+}
+
+.dock[data-rail] > button {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 58px;
+  font-size: 16px;
+}
+
+.dock[data-rail] button:disabled {
+  background: var(--wash);
+  color: var(--ink-3);
+}
+
+.dock[data-rail] .quiet,
+.dock[data-rail] .sent a {
+  color: var(--free);
+}
+
+.dock[data-rail][data-state="failed"],
+.dock[data-rail][data-state="mismatch"] {
+  align-items: start;
+  padding: 0;
+  border-radius: 0;
 }

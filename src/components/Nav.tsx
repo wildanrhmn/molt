@@ -17,7 +17,7 @@ interface Props {
 
 export function Nav({ narrow, wide, center, end, testnet }: Props) {
   return (
-    <header className={s.nav} data-narrow={narrow || undefined} data-wide={wide || undefined}>
+    <header className={s.nav} data-narrow={narrow || undefined} data-wide={wide || undefined} data-center={center ? true : undefined}>
       <Link to="/" aria-label="Molt home" className={s.brand}>
         <Wordmark />
       </Link>

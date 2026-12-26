@@ -1,6 +1,7 @@
 import { StrKey } from "@stellar/stellar-sdk";
 import { type FormEvent, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { go } from "../lib/go.ts";
 import { Pill } from "../ui/Pill.tsx";
 import s from "./AddressForm.module.css";
 
@@ -16,7 +17,7 @@ export function AddressForm({ initial = "", compact, large, className }: { initi
     if (a.startsWith("M")) return setError("That's a muxed address. Use the G address it belongs to.");
     if (!StrKey.isValidEd25519PublicKey(a)) return setError("That isn't a Stellar address. They start with G and are 56 characters long.");
     setError(null);
-    navigate({ pathname: `/scan/${a}`, search: params.toString() });
+    go(navigate, { pathname: `/scan/${a}`, search: params.toString() });
   }
 
   return (

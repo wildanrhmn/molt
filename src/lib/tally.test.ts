@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Item, Plan } from "../engine/classify.ts";
 import type { AccountState } from "../engine/types.ts";
-import { cells, totals } from "./tally.ts";
+import { squares, totals } from "./tally.ts";
 
 const state = { xlm: 70_0000000n, subentries: 6, numSponsoring: 1, numSponsored: 0 } as AccountState;
 const item = (id: string, frees: bigint, gain?: Item["gain"]) => ({ id, frees, gain }) as Item;
@@ -17,8 +17,10 @@ const plan: Plan = {
 };
 
 describe("tally", () => {
-  it("lays the reserve out as cells", () => {
-    expect(cells(state, plan, new Set(["a", "d"]))).toEqual(["base", "base", "free", "free", "free", "keep", "held", "keep", "keep"]);
+  it("lays the reserve out as squares, in review order", () => {
+    const sq = squares(state, plan, new Set(["a", "d"]));
+    expect(sq.map((q) => q.cell)).toEqual(["base", "base", "free", "free", "keep", "free", "held", "keep", "keep"]);
+    expect(sq.map((q) => q.item?.id)).toEqual([undefined, undefined, "a", "a", "b", "d", undefined, undefined, undefined]);
   });
 
   it("adds up what comes back", () => {

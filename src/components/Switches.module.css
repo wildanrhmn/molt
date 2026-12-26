@@ -1,0 +1,104 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.list li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.switch {
+  flex: none;
+  display: flex;
+  width: 46px;
+  height: 28px;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ink) 14%, var(--surface));
+  cursor: pointer;
+  transition: background-color 0.3s var(--ease-quint);
+}
+
+.switch span {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(15 20 18 / 0.18);
+  transition: transform 0.35s var(--ease-quint);
+}
+
+.switch[aria-checked="true"] {
+  background: var(--free);
+}
+
+.switch[aria-checked="true"] span {
+  transform: translateX(18px);
+}
+
+/* Some of the group chosen by hand. */
+.switch[data-part] {
+  background: color-mix(in oklab, var(--free) 55%, var(--surface));
+}
+
+.switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.switch:focus-visible,
+.name:focus-visible {
+  outline: 2px solid var(--free);
+  outline-offset: 3px;
+}
+
+.name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.name b {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.name span {
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+.name:hover b {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.list em {
+  font-style: normal;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  transition: color 0.3s;
+}
+
+.list li[data-on] em {
+  color: var(--free);
+}

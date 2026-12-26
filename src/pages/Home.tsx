@@ -7,6 +7,7 @@ import { useNet } from "../hooks/useNet.ts";
 import { useNetLink } from "../hooks/useNetLink.ts";
 import { useTitle } from "../hooks/useTitle.ts";
 import { SAMPLE } from "../landing/Hero.tsx";
+import { go } from "../lib/go.ts";
 import { connectWallet } from "../lib/wallet.ts";
 import { PillLink } from "../ui/Pill.tsx";
 import s from "./Home.module.css";
@@ -43,7 +44,7 @@ export function Home() {
     setError(null);
     try {
       const signer = await connectWallet(net);
-      navigate({ pathname: `/scan/${signer.address}`, search: params.toString() });
+      go(navigate, { pathname: `/scan/${signer.address}`, search: params.toString() });
     } catch (e) {
       // Closing the wallet picker lands here too, and needs no message.
       if (!declined(e) && e instanceof Error && e.message) setError(e.message);
@@ -89,7 +90,7 @@ export function Home() {
               </p>
             )}
             <p className={s.or}>or look at any address</p>
-            <AddressForm large />
+            <AddressForm large className={s.addr} />
           </div>
 
           <dl className={s.facts} data-in>
