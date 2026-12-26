@@ -1,3 +1,4 @@
+import { StrKey } from "@stellar/stellar-sdk";
 import { useEffect, useState } from "react";
 import { AccountMissing, type Loaded, loadAccount } from "../engine/account.ts";
 import { type Plan, classify } from "../engine/classify.ts";
@@ -16,7 +17,7 @@ export interface ScanResult extends Loaded {
 export type ScanStatus =
   | { phase: "reading" }
   | { phase: "ready"; result: ScanResult }
-  | { phase: "error"; message: string };
+  | { phase: "error"; message: string; retry: boolean };
 
 export function useScan(net: Network, address: string, attempt = 0) {
   const scan = `${net.name}:${address}:${attempt}`;
@@ -24,6 +25,10 @@ export function useScan(net: Network, address: string, attempt = 0) {
 
   useEffect(() => {
     const setStatus = (status: ScanStatus) => setStored({ scan, status });
+    if (!StrKey.isValidEd25519PublicKey(address)) {
+      setStatus({ phase: "error", retry: false, message: "That isn't a Stellar address. They start with G and are 56 characters long." });
+      return;
+    }
     const abort = new AbortController();
     const { signal } = abort;
     const at = Date.now();
@@ -58,6 +63,7 @@ export function useScan(net: Network, address: string, attempt = 0) {
       console.error(e);
       setStatus({
         phase: "error",
+        retry: true,
         message:
           e instanceof AccountMissing
             ? "There's no account at this address. It was never funded, or it has been closed."

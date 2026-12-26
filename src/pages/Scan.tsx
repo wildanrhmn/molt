@@ -12,15 +12,22 @@ import { useFree } from "../hooks/useFree.ts";
 import { useNet } from "../hooks/useNet.ts";
 import { useTitle } from "../hooks/useTitle.ts";
 import { plural, shortAddress, xlm } from "../lib/format.ts";
-import { cells, totals } from "../lib/tally.ts";
+import { type Cell, cells, totals } from "../lib/tally.ts";
 import { Pill } from "../ui/Pill.tsx";
 import s from "./Scan.module.css";
+
+const WAITING: Cell[] = Array(64).fill("keep");
+
+const explorer = (net: string, address: string) =>
+  `https://stellar.expert/explorer/${net === "mainnet" ? "public" : "testnet"}/account/${address}`;
+
+const clock = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 export function Scan() {
   const { address = "" } = useParams();
   return (
     <div data-surface>
-      <Nav narrow />
+      <Nav narrow center={<AddressForm key={address} initial={address} compact />} />
       <Result key={address} address={address} />
     </div>
   );
@@ -34,27 +41,37 @@ function Result({ address }: { address: string }) {
 
   return (
     <main className={s.result}>
-      <AddressForm initial={address} compact />
       {status.phase === "ready" ? (
         <Ready key={status.result.at} address={address} result={status.result} onRescan={() => setAttempt((n) => n + 1)} />
-      ) : (
+      ) : status.phase === "error" ? (
         <section className={s.summary}>
           <p className={s.who}>
-            Account <code>{shortAddress(address)}</code>
+            <code>{shortAddress(address)}</code>
           </p>
-          {status.phase === "error" ? (
-            <div className={s.failed}>
-              <h2>{status.message}</h2>
+          <div className={s.failed}>
+            <h2>{status.message}</h2>
+            {status.retry && (
               <Pill tone="ghost" onClick={() => setAttempt((n) => n + 1)}>
                 Try again
               </Pill>
+            )}
+          </div>
+        </section>
+      ) : (
+        <section className={s.summary} aria-busy="true">
+          <p className={s.who}>
+            <code>{shortAddress(address)}</code>
+            <span>Reading straight from the Stellar network</span>
+          </p>
+          <div className={s.leadRow}>
+            <div className={s.lead}>
+              <span className={s.k}>Molt can free</span>
+              <span className={s.ghost} />
             </div>
-          ) : (
-            <>
-              <h2 className={s.reading}>Reading the account</h2>
-              <div className={s.bar} data-wait />
-            </>
-          )}
+          </div>
+          <div className={s.gridWrap}>
+            <ReserveGrid cells={WAITING} loading />
+          </div>
         </section>
       )}
     </main>
@@ -72,7 +89,8 @@ function Ready({ address, result, onRescan }: { address: string; result: ScanRes
   const t = useMemo(() => totals(state, plan, on), [state, plan, on]);
   const grid = useMemo(() => cells(state, plan, on), [state, plan, on]);
   const signatures = useMemo(() => batches(t.chosen, address).length, [t.chosen, address]);
-  const after = t.spendable + t.frees + t.gains;
+  const back = t.frees + t.gains;
+  const after = t.spendable + back;
 
   function change(ids: string[], value: boolean) {
     setPicked((prev) => {
@@ -93,17 +111,48 @@ function Ready({ address, result, onRescan }: { address: string; result: ScanRes
   return (
     <>
       <section className={s.summary}>
-        <p className={s.who}>
-          Account <code>{shortAddress(address)}</code>
-          <span>{plural(state.trustlines.length, "token")} · {plural(state.subentries, "entry", "entries")}</span>
-        </p>
+        <header className={s.head}>
+          <p className={s.who}>
+            <code>{shortAddress(address)}</code>
+            <span>
+              {plural(state.trustlines.length, "token")} · {plural(state.subentries, "entry", "entries")}
+            </span>
+          </p>
+          <p className={s.meta}>
+            <span>Scanned {clock(result.at)}</span>
+            <button type="button" onClick={onRescan} disabled={locked}>
+              Scan again
+            </button>
+            <a href={explorer(net.name, address)} target="_blank" rel="noreferrer">
+              Explorer ↗
+            </a>
+          </p>
+        </header>
+
+        <div className={s.leadRow}>
+          <div className={s.lead}>
+            <span className={s.k}>{pending > 0 ? "Molt can free, so far" : "Molt can free"}</span>
+            <span className={s.big}>
+              {xlm(back > 0n ? back : 0n)}
+              <small>XLM</small>
+            </span>
+          </div>
+          {t.chosen.length > 0 && (
+            <p className={s.aside}>
+              <b>{t.chosen.length.toLocaleString("en-US")}</b> of {plural(state.subentries, "entry", "entries")} go,
+              <br />
+              in {plural(signatures, "signature")}.
+            </p>
+          )}
+        </div>
+
         <dl className={s.nums}>
           <div>
-            <dt>In this account</dt>
+            <dt>Holds</dt>
             <dd>{xlm(t.balance)}</dd>
           </div>
           <div>
-            <dt>You can spend</dt>
+            <dt>Can spend now</dt>
             <dd>{xlm(t.spendable)}</dd>
           </div>
           <div data-after>
@@ -111,8 +160,12 @@ function Ready({ address, result, onRescan }: { address: string; result: ScanRes
             <dd>{xlm(after)}</dd>
           </div>
         </dl>
-        <ReserveGrid cells={grid} />
-        <GridLegend />
+
+        <div className={s.gridWrap}>
+          <ReserveGrid cells={grid} />
+          <GridLegend />
+        </div>
+
         {pending > 0 && (
           <div className={s.checking}>
             <span>Checking {plural(pending, "more token")} for buyers</span>
