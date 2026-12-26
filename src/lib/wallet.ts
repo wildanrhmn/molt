@@ -11,6 +11,12 @@ export interface Signer {
 }
 
 let kitReady = false;
+// The wallet connected in this tab, so connecting on the home page carries through to the scan.
+let session: { net: string; signer: Signer } | null = null;
+
+export function connectedSigner(net: Network, address: string): Signer | null {
+  return session && session.net === net.name && session.signer.address === address ? session.signer : null;
+}
 
 export async function connectWallet(net: Network): Promise<Signer> {
   const network = net.name === "mainnet" ? Networks.PUBLIC : Networks.TESTNET;
@@ -21,11 +27,13 @@ export async function connectWallet(net: Network): Promise<Signer> {
     StellarWalletsKit.setNetwork(network);
   }
   const { address } = await StellarWalletsKit.authModal();
-  return {
+  const signer: Signer = {
     kind: "wallet",
     address,
     sign: async (xdr) => (await StellarWalletsKit.signTransaction(xdr, { networkPassphrase: net.passphrase, address })).signedTxXdr,
   };
+  session = { net: net.name, signer };
+  return signer;
 }
 
 const TEST_KEYS = "molt:test-keys";

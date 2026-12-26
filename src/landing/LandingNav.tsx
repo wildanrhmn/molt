@@ -41,8 +41,8 @@ export function LandingNav() {
           </a>
         ))}
       </nav>
-      <PillLink to="/demo" className={s.cta}>
-        Try the demo
+      <PillLink to="/scan" className={s.cta}>
+        Open Molt
       </PillLink>
     </header>
   );

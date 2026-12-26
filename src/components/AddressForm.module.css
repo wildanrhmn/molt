@@ -40,3 +40,22 @@
   max-width: none;
   background: var(--surface);
 }
+
+.form[data-large] .field {
+  max-width: none;
+  padding: 8px 8px 8px 26px;
+}
+
+.form[data-large] .field input {
+  font-size: 15px;
+}
+
+.form[data-large] .field button {
+  height: 50px;
+  padding: 0 28px;
+  background: var(--ink);
+}
+
+.form[data-large] .field button:hover {
+  background: #22252f;
+}

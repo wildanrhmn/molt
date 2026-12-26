@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { AddressForm } from "../components/AddressForm.tsx";
 import { Nav } from "../components/Nav.tsx";
 import { GridLegend, ReserveGrid } from "../components/ReserveGrid.tsx";
@@ -13,6 +13,7 @@ import { useNet } from "../hooks/useNet.ts";
 import { useTitle } from "../hooks/useTitle.ts";
 import { plural, shortAddress, xlm } from "../lib/format.ts";
 import { type Cell, cells, totals } from "../lib/tally.ts";
+import { testSigner } from "../lib/wallet.ts";
 import { Pill } from "../ui/Pill.tsx";
 import s from "./Scan.module.css";
 
@@ -89,8 +90,7 @@ function Ready({ address, result, onRescan }: { address: string; result: ScanRes
   const t = useMemo(() => totals(state, plan, on), [state, plan, on]);
   const grid = useMemo(() => cells(state, plan, on), [state, plan, on]);
   const signatures = useMemo(() => batches(t.chosen, address).length, [t.chosen, address]);
-  const back = t.frees + t.gains;
-  const after = t.spendable + back;
+  const after = t.spendable + t.frees + t.gains;
 
   function change(ids: string[], value: boolean) {
     setPicked((prev) => {
@@ -104,7 +104,9 @@ function Ready({ address, result, onRescan }: { address: string; result: ScanRes
   const clean = pending === 0 && plan.items.length === 0;
 
   if (status.phase === "done") {
-    return <Receipt net={net} before={state} after={status.after} hashes={status.hashes} onRescan={onRescan} />;
+    return (
+      <Receipt net={net} before={state} after={status.after} hashes={status.hashes} test={!!testSigner(net, address)} onRescan={onRescan} />
+    );
   }
   const locked = status.phase === "working";
 
@@ -132,16 +134,17 @@ function Ready({ address, result, onRescan }: { address: string; result: ScanRes
         <div className={s.leadRow}>
           <div className={s.lead}>
             <span className={s.k}>{pending > 0 ? "Molt can free, so far" : "Molt can free"}</span>
-            <span className={s.big}>
-              {xlm(back > 0n ? back : 0n)}
+            <span className={s.big} data-zero={t.frees === 0n || undefined}>
+              {xlm(t.frees)}
               <small>XLM</small>
             </span>
+            {t.gains > 0n && <span className={s.plus}>+{xlm(t.gains)} XLM from sales and claims</span>}
           </div>
           {t.chosen.length > 0 && (
             <p className={s.aside}>
-              <b>{t.chosen.length.toLocaleString("en-US")}</b> of {plural(state.subentries, "entry", "entries")} go,
+              {plural(t.chosen.length, "change")},
               <br />
-              in {plural(signatures, "signature")}.
+              {plural(signatures, "signature")}.
             </p>
           )}
         </div>
@@ -187,6 +190,11 @@ function Ready({ address, result, onRescan }: { address: string; result: ScanRes
         <section className={s.clean}>
           <h2>Nothing to free here.</h2>
           <p>Every entry on this account is either in use or not Molt's to remove.</p>
+          <p className={s.next}>
+            <Link to={{ pathname: "/scan", search: net.name === "testnet" ? "net=testnet" : "" }}>Scan another account</Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/demo">Try it on a test account</Link>
+          </p>
         </section>
       ) : (
         <fieldset className={s.review} disabled={locked}>

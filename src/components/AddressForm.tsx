@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Pill } from "../ui/Pill.tsx";
 import s from "./AddressForm.module.css";
 
-export function AddressForm({ initial = "", compact, className }: { initial?: string; compact?: boolean; className?: string }) {
+export function AddressForm({ initial = "", compact, large, className }: { initial?: string; compact?: boolean; large?: boolean; className?: string }) {
   const [value, setValue] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -20,7 +20,7 @@ export function AddressForm({ initial = "", compact, className }: { initial?: st
   }
 
   return (
-    <form className={`${s.form} ${className ?? ""}`} data-compact={compact || undefined} onSubmit={submit} noValidate>
+    <form className={`${s.form} ${className ?? ""}`} data-compact={compact || undefined} data-large={large || undefined} onSubmit={submit} noValidate>
       <div className={s.field}>
         <input
           value={value}

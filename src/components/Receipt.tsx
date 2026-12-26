@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import type { Network } from "../engine/network.ts";
 import { type AccountState, minimumBalance } from "../engine/types.ts";
 import { txLink } from "../hooks/useFree.ts";
@@ -10,8 +12,27 @@ const spendable = (a: AccountState) => {
   return v > 0n ? v : 0n;
 };
 
-export function Receipt({ net, before, after, hashes, onRescan }: { net: Network; before: AccountState; after: AccountState; hashes: string[]; onRescan: () => void }) {
+interface Props {
+  net: Network;
+  before: AccountState;
+  after: AccountState;
+  hashes: string[];
+  /** Signed with the demo's test key rather than the user's own wallet. */
+  test: boolean;
+  onRescan: () => void;
+}
+
+export function Receipt({ net, before, after, hashes, test, onRescan }: Props) {
   const freed = minimumBalance(before) - minimumBalance(after);
+  const [copied, setCopied] = useState(false);
+  const home = net.name === "mainnet" ? "/scan" : "/scan?net=testnet";
+
+  async function share() {
+    const text = `Molt freed ${xlm(freed > 0n ? freed : 0n)} XLM on my Stellar account in ${plural(hashes.length, "transaction")}. ${location.origin}`;
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
   return (
     <section className={s.receipt}>
       <p className={s.kicker}>Done</p>
@@ -46,9 +67,19 @@ export function Receipt({ net, before, after, hashes, onRescan }: { net: Network
       </ol>
       <div className={s.foot}>
         <span>{plural(hashes.length, "transaction")} on the {net.name === "mainnet" ? "Stellar network" : "Stellar testnet"}</span>
-        <Pill tone="ghost" onClick={onRescan}>
-          Scan again
-        </Pill>
+        <div className={s.actions}>
+          <Pill tone="ghost" onClick={onRescan}>
+            Scan again
+          </Pill>
+          {!test && (
+            <Pill tone="ghost" onClick={share}>
+              {copied ? "Copied" : "Copy a summary"}
+            </Pill>
+          )}
+          <Link to={test ? "/scan" : home} className={s.next}>
+            {test ? "Now try your own account →" : "Scan another account →"}
+          </Link>
+        </div>
       </div>
     </section>
   );

@@ -66,7 +66,7 @@ export function useScan(net: Network, address: string, attempt = 0) {
         retry: true,
         message:
           e instanceof AccountMissing
-            ? "There's no account at this address. It was never funded, or it has been closed."
+            ? `There's no account at this address on ${net.name}. It was never funded there, or it has been closed.`
             : "Couldn't finish reading this account from the network. Try again in a moment.",
       });
     });

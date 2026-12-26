@@ -5,7 +5,7 @@ import type { Item } from "../engine/classify.ts";
 import type { Network } from "../engine/network.ts";
 import { feePerOp, sequenceOf, submit } from "../engine/submit.ts";
 import type { AccountState } from "../engine/types.ts";
-import { type Signer, connectWallet, testSigner } from "../lib/wallet.ts";
+import { type Signer, connectWallet, connectedSigner, testSigner } from "../lib/wallet.ts";
 
 export type FreeStatus =
   | { phase: "idle" }
@@ -20,8 +20,8 @@ const declined = (e: unknown) => /reject|declin|denied|cancel|closed/i.test(Stri
 
 export function useFree(net: Network, address: string) {
   const [status, setStatus] = useState<FreeStatus>(() => {
-    const test = testSigner(net, address);
-    return test ? { phase: "ready", signer: test } : { phase: "idle" };
+    const signer = testSigner(net, address) ?? connectedSigner(net, address);
+    return signer ? { phase: "ready", signer } : { phase: "idle" };
   });
 
   async function connect() {
