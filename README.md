@@ -21,6 +21,7 @@
 <p align="center">
   <a href="https://molt-xlm.vercel.app">Live app</a> ·
   <a href="https://molt-xlm.vercel.app/demo">Try it on a test account</a> ·
+  <a href="https://youtu.be/i8v6HQnaNws">Demo video</a> ·
   <a href="docs/testnet-runs.md">Testnet run log</a> ·
   <a href="docs/numbers.md">The numbers</a> ·
   <a href="#how-to-run">How to run</a>
@@ -46,6 +47,27 @@ about **8.9M XLM sitting under scam tokens alone**, and **72%** of everyday acco
 It also has a library for wallets that pay to open their users' accounts. Their XLM is locked for
 as long as the account exists, and only the user can close it. The library makes those accounts
 reclaimable ([below](#for-wallets-reclaim)).
+
+## Who it's for
+
+- **Anyone holding a Stellar account.** Scam airdrops land without asking, and most people never
+  notice the XLM they lock. Molt is free: paste an address to see what's stuck, sign to get it back.
+- **Wallets.** The engine is plain TypeScript with no backend, so a wallet can offer the same
+  cleanup in its own app. `batches(…, fee)` adds a fee payment to each transaction if it wants
+  to charge for it.
+- **Wallets that open accounts for their users.** The reclaim library gets back the reserve they
+  paid once an account goes quiet.
+
+## What's new here
+
+- **Tokens with a balance get removed too.** Stellar refuses to remove a token line that still
+  holds a balance, and scam airdrops usually come with one. Molt pays the balance back to the
+  issuer, which destroys it, then removes the line, in the same transaction.
+- **Every entry gets a verdict before anything is signed:** scam, dead, worth selling, or kept.
+  Nothing with market value is destroyed.
+- **One signature covers up to 100 changes,** instead of one per token.
+- **Reclaim needs no contract.** A pre-authorised transaction signer, renewed inside the user's
+  own transactions, lets a wallet close a quiet empty account it paid for.
 
 ## How it works
 
@@ -129,11 +151,13 @@ piling up.
 
 ## Proven on testnet
 
-Both runs are scripts anyone can rerun. Logs and every hash are in
-[docs/testnet-runs.md](docs/testnet-runs.md).
+The first row was signed in a real browser wallet through the app's own scan page, as in the
+[demo video](https://youtu.be/i8v6HQnaNws). The rest come from two scripts anyone can rerun. Their
+logs and every hash are in [docs/testnet-runs.md](docs/testnet-runs.md).
 
 | Run | What it proves | Transaction |
 | --- | --- | --- |
+| Real wallet, through the app, 11 ops | order cancelled, three tokens burned and removed, an empty line removed, a payment you sent taken back, a 25 USDX payment claimed after adding its line | [`13a95aa7…79d3`](https://stellar.expert/explorer/testnet/tx/13a95aa71d1a0ef8e12dedf87d43330383ca12ee98f1d997a121887ea0e179d3) |
 | Cleanup, 15 ops | scam token burned, token burned after its issuer closed their account, unsellable token burned, empty lines removed, orders cancelled, data removed, payment claimed, unclaimed send taken back | [`8aa5464b…1fe3`](https://stellar.expert/explorer/testnet/tx/8aa5464b68c1aec62c3cbe9ecd6fd826da9cbbed7273c31ece0a4c4933f11fe3) |
 | Cleanup, the sale | token sold to XLM in its own transaction, line removed; reserve down 5 XLM overall | [`a37e2922…bb51`](https://stellar.expert/explorer/testnet/tx/a37e2922620ca7bc57c511624b97adc6bbe00c68091ef36421910394beeabb51) |
 | Reclaim approved | user adds the signer, sponsor pays its reserve | [`e32b239e…9724`](https://stellar.expert/explorer/testnet/tx/e32b239e502e1e4c13d319acf450870af8308866f27fcf20520a2a2c0d229724) |
@@ -211,8 +235,11 @@ It's also live at [molt-xlm.vercel.app](https://molt-xlm.vercel.app). To run it 
 
 ```bash
 npm ci
-npm run dev            # opens the app; paste any mainnet address
+npm run dev            # then open http://localhost:5173/demo
 ```
+
+`/demo` is the whole flow with no wallet needed: it builds a cluttered testnet account and frees
+its XLM. The home page scans any mainnet address.
 
 - **Scan an account:** open `/scan/<address>`. Add `?net=testnet` for a testnet account.
 - **Free XLM without a wallet:** open `/demo`. It builds a cluttered testnet account with Friendbot and
