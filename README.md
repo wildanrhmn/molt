@@ -121,6 +121,8 @@ sequenceDiagram
   removed, so no extra XLM gets locked.
 - **Empty accounts only.** A token balance makes the reclaim fail on the network. `check()` says
   so first, along with the other reasons to hold off.
+- **Send only after `check()` passes.** A reclaim the network refuses still uses up the approval,
+  so the account can't be reclaimed later.
 
 This can't recover the 2.08M XLM already stuck: those users' keys are needed. It stops more from
 piling up.

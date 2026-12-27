@@ -122,7 +122,10 @@ export function check(a: Armed, live: Live | null, now: number): Verdict {
   return { ok: true };
 }
 
-/** The reclaim wrapped so the sponsor pays its fee: a dormant account usually has no XLM to pay with. */
+/**
+ * The reclaim wrapped so the sponsor pays its fee: a dormant account usually has no XLM to pay with.
+ * Send it only after check() passes. If the network refuses it, the approval is still used up.
+ */
 export function bumped(a: Armed, sponsor: Keypair, net: Network, feePerOp = 1000): FeeBumpTransaction {
   const inner = TransactionBuilder.fromXDR(a.envelope, net.passphrase) as Transaction;
   const fee = TransactionBuilder.buildFeeBumpTransaction(sponsor, String(feePerOp), inner, net.passphrase);

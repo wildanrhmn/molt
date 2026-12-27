@@ -223,6 +223,18 @@
   color: var(--ink-2);
 }
 
+.watch {
+  font-weight: 500;
+  color: var(--free);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.watch:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .proof b {
   display: block;
   font-weight: 600;

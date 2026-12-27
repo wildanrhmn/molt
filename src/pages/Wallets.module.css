@@ -1,0 +1,312 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 410px);
+  gap: 12px;
+  margin: 0 var(--gutter) var(--gutter);
+}
+
+.board,
+.rail {
+  min-width: 0;
+  border-radius: var(--panel-radius);
+  background: var(--surface);
+}
+
+.board {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(28px, 3.6vw, 52px);
+}
+
+.who {
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.lead {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin: auto 0 clamp(32px, 4vw, 52px);
+  padding-top: clamp(24px, 3vw, 40px);
+}
+
+.k {
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+.big {
+  font-family: var(--display);
+  font-size: clamp(64px, 7.6vw, 124px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 88;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.big[data-zero] {
+  color: var(--ink-3);
+}
+
+.big small {
+  margin-left: 0.16em;
+  font-size: 0.26em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.plus {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--free);
+}
+
+/* --- The three users ---------------------------------------------------------- */
+.users {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 36px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.users li {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.users b {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.users p {
+  min-height: 3em;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.users a {
+  color: var(--free);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.users a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.squares {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  max-width: 230px;
+}
+
+.squares i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 26%;
+  outline: 1.5px dashed color-mix(in oklab, var(--ink) 22%, transparent);
+  outline-offset: -1.5px;
+  transition:
+    background-color 0.6s var(--ease-quint),
+    outline-color 0.6s var(--ease-quint),
+    transform 0.6s var(--ease-quint);
+}
+
+.squares i[data-on] {
+  outline-color: transparent;
+  background: color-mix(in oklab, var(--ink) 11%, var(--surface));
+}
+
+.squares i[data-on][data-approval] {
+  background: color-mix(in oklab, var(--ink) 70%, var(--surface));
+}
+
+/* Reclaimed: the squares shed, the way they do on a receipt. */
+.users li[data-state="reclaimed"] .squares i {
+  background: transparent;
+  outline: 1.5px dashed color-mix(in oklab, var(--free) 55%, transparent);
+  transform: scale(0.86);
+}
+
+.users li[data-state="reclaimed"] .squares i:nth-child(2) {
+  transition-delay: 60ms;
+}
+
+.users li[data-state="reclaimed"] .squares i:nth-child(3) {
+  transition-delay: 120ms;
+}
+
+.users li[data-state="reclaimed"] .squares i:nth-child(4) {
+  transition-delay: 180ms;
+}
+
+.users li[data-state="reclaimed"] p {
+  color: var(--free);
+}
+
+.caption {
+  margin: 20px 0 auto;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+/* --- Right column ----------------------------------------------------------- */
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: clamp(24px, 2.4vw, 32px) clamp(22px, 2.2vw, 30px);
+}
+
+.rail h2 {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 600;
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.03em;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-3);
+  transition: color 0.4s;
+}
+
+.steps li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.steps li span {
+  flex: 1;
+}
+
+.steps em {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--free);
+}
+
+.steps li i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 28%;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  transform: translateY(3px);
+  transition:
+    background-color 0.4s var(--ease-quint),
+    box-shadow 0.4s;
+}
+
+.steps li[data-state="now"] {
+  color: var(--ink);
+}
+
+.steps li[data-state="now"] i {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.steps li[data-state="done"] {
+  color: var(--ink);
+}
+
+.steps li[data-state="done"] i {
+  background: var(--ink);
+  box-shadow: none;
+}
+
+.steps a {
+  color: var(--free);
+  text-decoration: none;
+}
+
+@keyframes pulse {
+  50% {
+    background: color-mix(in oklab, var(--ink) 12%, var(--surface));
+  }
+}
+
+.go {
+  display: grid;
+  gap: 12px;
+  margin-top: auto;
+  font-size: 13.5px;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.go a {
+  color: var(--free);
+  text-decoration: none;
+}
+
+.button {
+  width: 100%;
+  height: 58px;
+  font-size: 16px;
+}
+
+.error {
+  font-size: 14px;
+  color: var(--scam);
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .squares i,
+  .steps li i {
+    transition: none;
+    animation: none !important;
+  }
+}
+
+@media (max-width: 1080px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+}
+
+@media (max-width: 640px) {
+  .board,
+  .rail {
+    padding: 24px 20px;
+  }
+
+  .users {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

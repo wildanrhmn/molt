@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { useLayoutEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import { gsap, reduceMotion } from "../effects/motion.ts";
 import p from "./panel.module.css";
 import s from "./Wallets.module.css";
@@ -106,7 +107,10 @@ export function Wallets() {
             <b>One signature.</b> Given at sign-up, renewed in the user's own transactions.
           </li>
           <li>
-            <b>Proven on testnet.</b> Reclaimed, refused when used, refused when holding.
+            <b>Proven on testnet.</b> Reclaimed, refused when used, refused when holding.{" "}
+            <Link to="/wallets" className={s.watch}>
+              Watch it run →
+            </Link>
           </li>
         </ul>
       </div>
