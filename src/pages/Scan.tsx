@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AccountMap } from "../components/AccountMap.tsx";
 import { AddressForm } from "../components/AddressForm.tsx";
@@ -9,9 +9,9 @@ import { Sheet } from "../components/Sheet.tsx";
 import { Switches } from "../components/Switches.tsx";
 import { LeftAlone, Review } from "../components/Review.tsx";
 import type { Group } from "../engine/classify.ts";
-import { gsap, reduceMotion } from "../effects/motion.ts";
 import { batches } from "../engine/build.ts";
 import { useFree } from "../hooks/useFree.ts";
+import { money, useGlide } from "../hooks/useGlide.ts";
 import { useNet } from "../hooks/useNet.ts";
 import { type ScanResult, useScan } from "../hooks/useScan.ts";
 import { useTitle } from "../hooks/useTitle.ts";
@@ -23,32 +23,6 @@ import s from "./Scan.module.css";
 
 const explorer = (net: string, address: string) =>
   `https://stellar.expert/explorer/${net === "mainnet" ? "public" : "testnet"}/account/${address}`;
-
-const money = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-/** Glides a number to its new value: up from zero the first time, then quickly between choices. */
-function useGlide(target: number) {
-  const [v, setV] = useState(() => (reduceMotion() ? target : 0));
-  const now = useRef(v);
-  useEffect(() => {
-    if (reduceMotion()) return;
-    const o = { v: now.current };
-    const tween = gsap.to(o, {
-      v: target,
-      duration: now.current === 0 ? 1.1 : 0.45,
-      delay: now.current === 0 ? 0.3 : 0,
-      ease: "power2.out",
-      onUpdate: () => {
-        now.current = o.v;
-        setV(o.v);
-      },
-    });
-    return () => {
-      tween.kill();
-    };
-  }, [target]);
-  return reduceMotion() ? target : v;
-}
 
 const WIDE = "(min-width: 1081px)";
 const useWide = () =>
@@ -158,8 +132,8 @@ function Ready({ address, result, onRescan }: { address: string; result: ScanRes
 
   if (status.phase === "done") {
     return (
-      <main className={s.layout} data-single>
-        <Receipt net={net} before={state} after={status.after} hashes={status.hashes} test={!!testSigner(net, address)} onRescan={onRescan} />
+      <main className={s.layout}>
+        <Receipt address={address} net={net} before={state} after={status.after} hashes={status.hashes} test={!!testSigner(net, address)} onRescan={onRescan} />
       </main>
     );
   }

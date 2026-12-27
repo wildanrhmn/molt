@@ -1,57 +1,181 @@
-.receipt {
-  padding: 40px;
+/* Same two panels as the result page, so the frame stays put when the free lands. */
+.board,
+.rail {
+  min-width: 0;
   border-radius: var(--panel-radius);
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
-  animation: rise 1s var(--ease-quint) both;
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
+.board {
+  view-transition-name: board;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(28px, 3.6vw, 52px);
 }
 
-.kicker {
-  font-size: 15px;
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.who code {
+  font: 500 15px var(--mono);
+  color: var(--ink);
+}
+
+.lead {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin: auto 0 clamp(28px, 3.2vw, 44px);
+  padding-top: clamp(24px, 3vw, 40px);
+}
+
+.k {
+  font-size: 16px;
   color: var(--ink-2);
 }
 
-.receipt h2 {
-  margin-top: 8px;
-  font-size: clamp(40px, 6vw, 72px);
+.big {
+  view-transition-name: figure;
+  font-family: var(--display);
+  font-size: clamp(64px, 7.6vw, 124px);
   font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.045em;
+  font-variation-settings: "wdth" 88;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: var(--free);
 }
 
-.receipt h2 span {
+.big small {
+  margin-left: 0.16em;
+  font-size: 0.26em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.plus {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
   color: var(--free);
+}
+
+.map {
+  margin-bottom: auto;
+}
+
+.squares {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: clamp(2px, calc(28px / var(--cols) * 2.2), 7px);
+  max-width: calc(var(--cols) * 48px);
+}
+
+.squares i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 26%;
+  background: color-mix(in oklab, var(--ink) 11%, var(--surface));
+}
+
+.squares i[data-cell="base"] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ink) 26%, transparent);
+}
+
+/* What came back: blue as on the result page, then shed to an outline, like the mark. */
+.squares i[data-cell="back"] {
+  background: var(--free);
+  outline: 1.5px dashed transparent;
+  outline-offset: -1.5px;
+  transition:
+    background-color 0.6s var(--ease-quint) calc(var(--i) * 18ms),
+    outline-color 0.6s var(--ease-quint) calc(var(--i) * 18ms),
+    transform 0.6s var(--ease-quint) calc(var(--i) * 18ms);
+}
+
+.squares[data-shed] i[data-cell="back"] {
+  background: transparent;
+  outline-color: color-mix(in oklab, var(--free) 55%, transparent);
+  transform: scale(0.86);
+}
+
+.caption {
+  margin-top: 16px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+
+/* --- Right column ----------------------------------------------------------- */
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: clamp(24px, 2.4vw, 32px) clamp(22px, 2.2vw, 30px);
+}
+
+.done {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 600;
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.03em;
 }
 
 .nums {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  margin: 36px 0 28px;
+  margin: 0;
+}
+
+.nums div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
 }
 
 .nums dt {
-  font-size: 14px;
+  font-size: 14.5px;
   color: var(--ink-2);
 }
 
 .nums dd {
-  margin: 6px 0 0;
-  font-size: 32px;
-  font-weight: 500;
-  letter-spacing: -0.03em;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
   font-variant-numeric: tabular-nums;
 }
 
+.nums dd s {
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.nums dd b {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 600;
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.03em;
+}
+
+.nums dd b[data-up] {
+  color: var(--free);
+}
+
 .txs {
-  margin: 0;
+  display: grid;
+  margin: -8px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -62,7 +186,11 @@
   gap: 16px;
   padding: 12px 0;
   border-top: 1px solid var(--line);
-  font-size: 15px;
+  font-size: 14.5px;
+}
+
+.txs li:last-child {
+  border-bottom: 1px solid var(--line);
 }
 
 .txs li span {
@@ -70,49 +198,62 @@
 }
 
 .txs a {
-  text-decoration: none;
-}
-
-.txs a:hover code {
-  text-decoration: underline;
-}
-
-.foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
-  color: var(--ink-3);
-}
-
-@media (max-width: 640px) {
-  .receipt {
-    padding: 28px 20px;
-  }
-
-  .nums {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 16px;
-}
-
-.next {
-  font-size: 15px;
-  font-weight: 500;
   color: var(--free);
   text-decoration: none;
 }
 
-.next:hover {
+.txs code {
+  font: 500 13.5px var(--mono);
+}
+
+.txs a:hover code {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.actions {
+  display: grid;
+  gap: 16px;
+  margin-top: auto;
+}
+
+.wide {
+  width: 100%;
+  height: 58px;
+  font-size: 16px;
+}
+
+.actions p {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+.actions p button,
+.actions p a {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 14.5px var(--sans);
+  color: var(--ink-2);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.actions p button:hover,
+.actions p a:hover {
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .squares i[data-cell="back"] {
+    transition: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .board,
+  .rail {
+    padding: 24px 20px;
+  }
 }

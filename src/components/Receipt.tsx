@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { reduceMotion } from "../effects/motion.ts";
 import type { Network } from "../engine/network.ts";
-import { type AccountState, minimumBalance } from "../engine/types.ts";
+import { type AccountState, BASE_RESERVE, minimumBalance } from "../engine/types.ts";
 import { txLink } from "../hooks/useFree.ts";
-import { plural, xlm } from "../lib/format.ts";
-import { Pill } from "../ui/Pill.tsx";
+import { money, useGlide } from "../hooks/useGlide.ts";
+import { plural, shortAddress, xlm } from "../lib/format.ts";
+import { mapColumns } from "../lib/tally.ts";
+import { Pill, PillLink } from "../ui/Pill.tsx";
 import s from "./Receipt.module.css";
 
 const spendable = (a: AccountState) => {
@@ -13,6 +16,7 @@ const spendable = (a: AccountState) => {
 };
 
 interface Props {
+  address: string;
   net: Network;
   before: AccountState;
   after: AccountState;
@@ -22,65 +26,124 @@ interface Props {
   onRescan: () => void;
 }
 
-export function Receipt({ net, before, after, hashes, test, onRescan }: Props) {
-  const freed = minimumBalance(before) - minimumBalance(after);
+export function Receipt({ address, net, before, after, hashes, test, onRescan }: Props) {
+  const lockedBefore = minimumBalance(before);
+  const lockedAfter = minimumBalance(after);
+  const freed = lockedBefore > lockedAfter ? lockedBefore - lockedAfter : 0n;
+  // Anything spendable beyond the freed reserve came from sales and claims. Fees are a few hundred
+  // stroops, so round to the cent rather than show 2.00 as 1.99.
+  const extra = ((spendable(after) - spendable(before) - freed + 50_000n) / 100_000n) * 100_000n;
+  const figure = useGlide(Number(freed) / 1e7);
   const [copied, setCopied] = useState(false);
+  const [shed, setShed] = useState(reduceMotion);
   const home = net.name === "mainnet" ? "/scan" : "/scan?net=testnet";
 
+  const total = Number(lockedBefore / BASE_RESERVE);
+  const kept = Number(lockedAfter / BASE_RESERVE);
+
+  // The squares that came back hold their colour for a beat, then shed.
+  useEffect(() => {
+    const t = setTimeout(() => setShed(true), 700);
+    return () => clearTimeout(t);
+  }, []);
+
   async function share() {
-    const text = `Molt freed ${xlm(freed > 0n ? freed : 0n)} XLM on my Stellar account in ${plural(hashes.length, "transaction")}. ${location.origin}`;
+    const text = `Molt freed ${xlm(freed)} XLM on my Stellar account in ${plural(hashes.length, "transaction")}. ${location.origin}`;
     await navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
+
   return (
-    <section className={s.receipt}>
-      <p className={s.kicker}>Done</p>
-      <h2>
-        <span>{xlm(freed > 0n ? freed : 0n)} XLM</span> unlocked.
-      </h2>
-      <dl className={s.nums}>
-        <div>
-          <dt>Could spend</dt>
-          <dd>{xlm(spendable(before))}</dd>
+    <>
+      <section className={s.board}>
+        <p className={s.who}>
+          <code>{shortAddress(address)}</code>
+          <span>{net.name === "mainnet" ? "Stellar network" : "Stellar testnet"}</span>
+        </p>
+
+        <div className={s.lead}>
+          <span className={s.k}>Molt freed</span>
+          <span className={s.big}>
+            {money(figure)}
+            <small>XLM</small>
+          </span>
+          {extra > 0n && <span className={s.plus}>+{xlm(extra)} XLM from sales and claims</span>}
         </div>
-        <div>
-          <dt>Can spend now</dt>
-          <dd>{xlm(spendable(after))}</dd>
+
+        <div className={s.map}>
+          <div
+            className={s.squares}
+            style={{ "--cols": mapColumns(total) } as React.CSSProperties}
+            data-shed={shed || undefined}
+            role="img"
+            aria-label={`${total - kept} of ${total} squares of 0.5 XLM came back`}
+          >
+            {Array.from({ length: total }, (_, i) => (
+              <i
+                key={i}
+                data-cell={i < 2 ? "base" : i < kept ? "keep" : "back"}
+                style={{ "--i": Math.max(0, i - kept) } as React.CSSProperties}
+              />
+            ))}
+          </div>
+          <p className={s.caption}>
+            Each square was 0.5 XLM held back. {plural(total - kept, "square")} came back.
+          </p>
         </div>
-        <div>
-          <dt>Entries</dt>
-          <dd>
-            {before.subentries} → {after.subentries}
-          </dd>
-        </div>
-      </dl>
-      <ol className={s.txs}>
-        {hashes.map((h, i) => (
-          <li key={h}>
-            <span>Transaction {i + 1}</span>
-            <a href={txLink(net, h)} target="_blank" rel="noreferrer">
-              <code>{h.slice(0, 10)}…{h.slice(-6)}</code> ↗
-            </a>
-          </li>
-        ))}
-      </ol>
-      <div className={s.foot}>
-        <span>{plural(hashes.length, "transaction")} on the {net.name === "mainnet" ? "Stellar network" : "Stellar testnet"}</span>
+      </section>
+
+      <aside className={s.rail}>
+        <h2 className={s.done}>Done</h2>
+        <dl className={s.nums}>
+          <div>
+            <dt>Spendable</dt>
+            <dd>
+              <s>{xlm(spendable(before))}</s>
+              <b data-up>{xlm(spendable(after))}</b>
+            </dd>
+          </div>
+          <div>
+            <dt>Held back</dt>
+            <dd>
+              <s>{xlm(lockedBefore)}</s>
+              <b>{xlm(lockedAfter)}</b>
+            </dd>
+          </div>
+        </dl>
+
+        <ol className={s.txs} aria-label="Transactions">
+          {hashes.map((h, i) => (
+            <li key={h}>
+              <span>Transaction {i + 1}</span>
+              <a href={txLink(net, h)} target="_blank" rel="noreferrer">
+                <code>
+                  {h.slice(0, 6)}…{h.slice(-4)}
+                </code>{" "}
+                ↗
+              </a>
+            </li>
+          ))}
+        </ol>
+
         <div className={s.actions}>
-          <Pill tone="ghost" onClick={onRescan}>
-            Scan again
-          </Pill>
-          {!test && (
-            <Pill tone="ghost" onClick={share}>
+          {test ? (
+            <PillLink to="/scan" className={s.wide}>
+              Now try your own account
+            </PillLink>
+          ) : (
+            <Pill onClick={share} className={s.wide}>
               {copied ? "Copied" : "Copy a summary"}
             </Pill>
           )}
-          <Link to={test ? "/scan" : home} className={s.next}>
-            {test ? "Now try your own account →" : "Scan another account →"}
-          </Link>
+          <p>
+            <button type="button" onClick={onRescan}>
+              Scan again
+            </button>
+            {!test && <Link to={home}>Scan another account</Link>}
+          </p>
         </div>
-      </div>
-    </section>
+      </aside>
+    </>
   );
 }

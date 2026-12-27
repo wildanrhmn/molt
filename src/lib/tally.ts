@@ -60,3 +60,6 @@ export function totals(state: AccountState, plan: Plan, on: Set<string>): Totals
     chosen,
   };
 }
+
+/** How many columns a map of n squares gets. */
+export const mapColumns = (n: number) => (n <= 120 ? 15 : n <= 300 ? 20 : n <= 700 ? 30 : n <= 1500 ? 45 : 60);

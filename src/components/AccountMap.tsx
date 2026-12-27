@@ -3,7 +3,7 @@ import type { Group } from "../engine/classify.ts";
 import { reduceMotion } from "../effects/motion.ts";
 import { plural, xlm } from "../lib/format.ts";
 import { GROUPS } from "../lib/groups.ts";
-import type { Square } from "../lib/tally.ts";
+import { mapColumns, type Square } from "../lib/tally.ts";
 import s from "./AccountMap.module.css";
 
 export type Key = Group | "held" | "other" | "base";
@@ -14,8 +14,6 @@ const NAMES: Record<Key, string> = {
   other: "In use",
   base: "Always kept",
 };
-
-const cols = (n: number) => (n <= 120 ? 15 : n <= 300 ? 20 : n <= 700 ? 30 : n <= 1500 ? 45 : 60);
 
 interface Props {
   squares: Square[];
@@ -82,7 +80,7 @@ export function AccountMap({ squares, lit: outside = null, legend: showLegend = 
     <div className={s.map}>
       <div
         className={s.squares}
-        style={{ "--cols": cols(squares.length) } as React.CSSProperties}
+        style={{ "--cols": mapColumns(squares.length) } as React.CSSProperties}
         data-lit={lit || undefined}
         data-focus={focus ?? undefined}
         data-disabled={disabled || undefined}
