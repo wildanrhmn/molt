@@ -7,40 +7,32 @@
   background: var(--surface);
 }
 
-/* A soft wash of cobalt pooling at the bottom of the panel, under the card. */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(42% 55% at 78% 100%, rgb(35 71 212 / 0.16), transparent 70%),
-    radial-gradient(38% 45% at 56% 108%, rgb(124 170 255 / 0.22), transparent 70%),
-    radial-gradient(30% 40% at 98% 70%, rgb(227 232 251 / 0.95), transparent 70%);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(32px, 5vw, 72px);
+.inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(32px, 4.5vh, 56px);
   max-width: 1240px;
-  min-height: min(860px, calc(100svh - var(--gutter) * 2));
+  min-height: min(940px, calc(100svh - var(--gutter) * 2));
   margin: 0 auto;
-  padding: 136px clamp(20px, 4vw, 56px) 72px;
+  padding: 112px clamp(20px, 4vw, 56px) 44px;
+  box-sizing: border-box;
 }
 
 .copy {
-  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
 .title {
   perspective: 600px;
   font-family: var(--display);
   font-weight: 600;
-  font-size: clamp(42px, 5vw, 70px);
+  font-size: clamp(42px, 5vw, 76px);
   font-variation-settings: "wdth" 88;
-  line-height: 1.02;
+  line-height: 1;
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
@@ -55,8 +47,8 @@
 
 .lead {
   max-width: 34rem;
-  margin-top: 24px;
-  font-size: clamp(17px, 1.5vw, 19px);
+  margin-top: 20px;
+  font-size: clamp(17px, 1.4vw, 19px);
   line-height: 1.5;
   letter-spacing: -0.015em;
   color: var(--ink-2);
@@ -65,18 +57,19 @@
 
 .actions {
   display: grid;
-  justify-items: start;
-  gap: 10px;
-  margin-top: 36px;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 26px;
 }
 
 .form {
   width: 100%;
   max-width: 560px;
+  text-align: left;
 }
 
 .quiet {
-  margin-left: 22px;
   padding: 8px 2px;
   color: var(--ink);
   font-size: 15px;
@@ -90,140 +83,193 @@
   background-size: 100% 1.5px;
 }
 
-/* --- The real account ---------------------------------------------------------- */
-.card {
-  width: 100%;
-  max-width: 520px;
+/* --- The real account: one bar per token, then where its XLM sits ---------------- */
+.account {
   margin: 0;
-  justify-self: end;
-  border-radius: 24px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-  text-align: left;
 }
 
-.cardHead {
+.head {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: 16px;
-  padding: 18px 22px;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 15px;
   color: var(--ink-2);
 }
 
-.cardHead a {
+.head code {
+  margin: 0 4px;
+  font: 500 13.5px var(--mono);
+  color: var(--ink);
+}
+
+.head a {
   font-weight: 600;
+  color: var(--free);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.head a:hover {
+  color: var(--free-hover);
+}
+
+/* Names of a few of the scams, raised over their bar as the wave reaches it. */
+.callouts {
+  position: relative;
+  height: 34px;
+  margin-top: 14px;
+}
+
+.callouts span {
+  position: absolute;
+  bottom: 0;
+  padding-bottom: 10px;
+  font: 500 12px var(--mono);
   color: var(--ink);
   white-space: nowrap;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--line-strong);
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.5s var(--ease-quint), transform 0.6s var(--ease-quint);
 }
 
-.nums {
+.callouts span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 1px;
+  height: 7px;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+.callouts span[data-on] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.bars {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0;
-  padding: 20px 22px 4px;
+  grid-template-columns: repeat(136, minmax(0, 1fr));
+  gap: 3px;
+  align-items: end;
+  height: 92px;
+  cursor: crosshair;
 }
 
-.nums dt {
-  font-size: 13px;
+.bars i {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ink);
+  transform-origin: 50% 100%;
+  transition: background-color 0.35s var(--ease-quint), opacity 0.2s;
+}
+
+.bars [data-bar="base"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ink) 30%, transparent);
+}
+
+.bars [data-bar="kept"] {
+  background: color-mix(in oklab, var(--ink) 16%, transparent);
+}
+
+.bars [data-bar="junk"][data-on] {
+  background: var(--free);
+}
+
+.bars:hover i:not([data-hover]) {
+  opacity: 0.55;
+}
+
+.tip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: color-mix(in oklab, var(--surface) 70%, transparent);
+  font-size: 12.5px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.45);
+}
+
+.tip b {
+  font: 600 14px var(--mono);
+  color: var(--surface);
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 24px;
+  align-items: end;
+  margin: 18px 0 0;
+}
+
+.legend dt {
+  font-size: 14px;
   color: var(--ink-2);
 }
 
-.nums dd {
-  margin: 4px 0 0;
-  font: 600 36px/1.05 var(--display);
+.legend dd {
+  margin: 2px 0 0;
+  font: 600 clamp(32px, 3vw, 44px)/1.05 var(--display);
   font-variation-settings: "wdth" 88;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 
-.nums dd::after {
-  content: " XLM";
-  font-size: 0.42em;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--ink-3);
+.freed {
+  text-align: center;
 }
 
-.after {
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.8s 0.9s var(--ease-quint), transform 0.8s 0.9s var(--ease-quint);
-}
-
-.card[data-shed] .after {
-  opacity: 1;
-  transform: none;
-}
-
-.after dd {
+.freed dd {
   color: var(--free);
 }
 
-.gridWrap {
-  padding: 20px 22px 22px;
+.kept {
+  text-align: right;
 }
 
-.cardFoot {
-  padding: 16px 22px 18px;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
-  color: var(--ink-2);
-}
-
-.cardFoot b {
-  color: var(--free);
-  font-weight: 600;
-}
-
-@media (max-width: 1020px) {
-  .grid {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    min-height: 0;
-    padding-top: 120px;
-    text-align: center;
+@media (max-width: 860px) {
+  .bars {
+    height: 72px;
+    gap: 2px;
   }
 
-  .copy {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  .callouts span:nth-child(even) {
+    display: none;
   }
 
-  .actions {
-    justify-items: center;
-    width: 100%;
+  .legend {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .form {
+  .freed {
+    grid-column: 1 / -1;
+    grid-row: 1;
     text-align: left;
-  }
-
-  .quiet {
-    margin-left: 0;
-  }
-
-  .card {
-    justify-self: center;
   }
 }
 
 @media (max-width: 520px) {
-  .grid {
-    padding: 104px 12px 12px;
+  .inner {
+    padding: 104px 16px 24px;
   }
 
-  .nums dd {
-    font-size: 28px;
+  .head {
+    flex-direction: column;
+    gap: 6px;
   }
 
-  .gridWrap {
-    padding: 16px;
+  .bars {
+    gap: 1px;
   }
 }
