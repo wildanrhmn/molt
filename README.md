@@ -21,7 +21,7 @@
 <p align="center">
   <a href="https://molt-xlm.vercel.app">Live app</a> ·
   <a href="https://molt-xlm.vercel.app/demo">Try it on a test account</a> ·
-  <a href="https://youtu.be/i8v6HQnaNws">Demo video</a> ·
+  <a href="https://youtu.be/bxsEmATWzMM">Demo video</a> ·
   <a href="docs/testnet-runs.md">Testnet run log</a> ·
   <a href="docs/numbers.md">The numbers</a> ·
   <a href="#how-to-run">How to run</a>
@@ -152,7 +152,7 @@ piling up.
 ## Proven on testnet
 
 The first row was signed in a real browser wallet through the app's own scan page, as in the
-[demo video](https://youtu.be/i8v6HQnaNws). The rest come from two scripts anyone can rerun. Their
+[demo video](https://youtu.be/bxsEmATWzMM). The rest come from two scripts anyone can rerun. Their
 logs and every hash are in [docs/testnet-runs.md](docs/testnet-runs.md).
 
 | Run | What it proves | Transaction |
