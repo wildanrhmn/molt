@@ -84,8 +84,10 @@ function Result({ address }: { address: string }) {
           <span>Reading straight from the Stellar network</span>
         </p>
         <div className={s.lead}>
-          <span className={s.k}>Molt can free</span>
-          <span className={`${s.big} ${s.ghost}`} />
+          <div className={s.figure}>
+            <span className={s.k}>Molt can free</span>
+            <span className={`${s.big} ${s.ghost}`} />
+          </div>
         </div>
         <div className={s.waiting} aria-hidden="true">
           {Array.from({ length: 120 }, (_, i) => (
